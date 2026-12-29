@@ -47,6 +47,7 @@ button:active{border-bottom-width:2px;transform:translateY(3px)}
 button.go{background:var(--act);color:#fff;border-color:var(--act2);width:100%;min-height:64px;font-size:1.25rem}
 button.go small{display:block;font-size:1rem;font-weight:600;margin-top:2px}
 button.wide{width:100%}
+button.del{color:var(--bad);border-color:var(--bad)}
 button.top{min-height:46px;font-size:1rem;padding:4px 14px}
 button:disabled{cursor:not-allowed;border-bottom-width:2px;border-style:dashed;background:#fff;color:#6b5f5c;transform:none}
 :focus-visible{outline:4px solid #0a64d8;outline-offset:2px;box-shadow:0 0 0 2px #fff}
@@ -122,6 +123,14 @@ dialog::backdrop{background:rgba(0,0,0,.65)}
     <p>Your scores are saved. They'll be here when you come back on this phone.</p>
     <button type="button" class="go" data-a="stay">Stay here</button>
     <button type="button" class="wide" data-a="leave">Leave</button>
+  </div>
+</dialog>
+<dialog id="del">
+  <div class="stack">
+    <h2>Delete this game?</h2>
+    <p id="delwhat"></p>
+    <button type="button" class="go" data-a="keep">Keep the game</button>
+    <button type="button" class="wide del" data-a="delete">Delete it</button>
   </div>
 </dialog>
 <script>
@@ -307,6 +316,7 @@ function menuScreen() {
     '<button type="button" class="wide" data-a="open" data-v="past">Past games</button>' +
     '<button type="button" class="wide" data-a="open" data-v="setup">New game</button>' +
     '<button type="button" class="wide" data-a="share">Share this score pad</button></div>' +
+    '<div class="panel"><button type="button" class="wide del" data-a="askdelete">Delete this game</button></div>' +
     (alone ? '' : '<div class="panel"><h2>Put it on your home screen</h2><p>On an iPhone, tap Safari\'s Share button, then Add to Home Screen. Do this between games: the new icon starts with a fresh score pad.</p></div>'), '', ''];
 }
 
@@ -428,6 +438,14 @@ const act = {
     else rules()[k] += by;
   },
   share: function () { share(); },
+  askdelete: function () {
+    const n = S.G.rounds.length;
+    $('delwhat').textContent = (n ? 'The scores from ' + s_(n, 'round') + ' will be gone for good.' : 'No rounds are finished yet.') + ' Your past games are not affected.';
+    $('del').showModal();
+    armed = Date.now() + 600;
+  },
+  keep: function () { $('del').close(); },
+  delete: function () { $('del').close(); S.G = null; closeView(); },
   stay: function () { $('leave').close(); },
   leave: function () { leaving = true; $('leave').close(); history.back(); setTimeout(function () { leaving = false; }, 1500); }
 };
