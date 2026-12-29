@@ -2,148 +2,70 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>The Puma · John Pumayalli</title>
-  <meta name="description" content="The Puma: a Catan 1v1 bot trained from scratch by self-play reinforcement learning on one gaming PC. How it works, how it was trained, and how strong it is." />
-  <meta name="theme-color" content="#faf9f6" />
-  <script>
-    (function () {
-      var t = 'light';
-      try { t = localStorage.getItem('theme') || 'light'; } catch (e) {}
-      document.documentElement.setAttribute('data-theme', t === 'dark' ? 'dark' : 'light');
-    })();
-  </script>
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Instrument+Serif&display=swap" rel="stylesheet" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>The Puma, by John Pumayalli</title>
+  <meta name="description" content="How I trained a bot to play one-on-one Catan by having it play itself on a gaming PC." />
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
+<main class="page">
 
-<nav class="top">
-  <div class="container nav-inner">
-    <a class="nav-logo" href="index.html">jp<span>.</span></a>
-    <div class="nav-right">
-      <ul class="nav-links">
-        <li><a href="#how">How it works</a></li>
-        <li><a href="#results">Results</a></li>
-        <li><a href="index.html">Home</a></li>
-        <li><a href="John_Pumayalli_Resume.pdf">Resume</a></li>
-      </ul>
-      <button class="theme-toggle" id="theme-toggle" type="button" aria-label="Switch to dark theme">
-        <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
-        <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
-      </button>
+  <header class="sec">
+    <div class="body">
+      <p><a href="./">John Pumayalli</a></p>
+      <h1>The Puma</h1>
+      <p>The Puma is a bot I trained to play one-on-one Catan. It never saw a human game or copied another bot. It started from nothing and played itself about four million times on my gaming PC, which took 46 hours in November 2026.</p>
+      <figure>
+        <img src="img/puma-arena.jpg" width="1400" height="693" alt="A Catan board in a browser, with a game log, the bank, and panels for The Puma and the human player." />
+        <figcaption>The table where people play it. I made the board and the animations. The rules run on Catanatron, an open-source Catan simulator.</figcaption>
+      </figure>
     </div>
-  </div>
-</nav>
+  </header>
 
-<main class="container writeup">
-  <a class="back" href="index.html#puma">← Back to the homepage</a>
-  <p class="label">Project writeup · November 2026</p>
-  <h1 style="font-size:clamp(2.8rem,6vw,4rem);line-height:1;margin-bottom:1rem">The Puma</h1>
-  <p class="lede">A Catan 1v1 bot I trained from scratch on my gaming PC. It never saw a human game and never imitated another bot. It learned only by playing against itself.</p>
-  <div class="buttons" style="margin-top:1.4rem">
-    <a class="btn btn-primary" href="https://storage-pc.tail9c6d7c.ts.net/" target="_blank" rel="noopener">Play The Puma ↗</a>
-    <a class="btn" href="#results">See the results</a>
-  </div>
-  <p class="play-note">Best of five, in your browser; just pick a username. It runs live on my home PC, so if the page doesn't load, the arena is offline; try again later.</p>
+  <section class="sec" id="how">
+    <h2>How it works</h2>
+    <div class="body">
+      <h3>The model</h3>
+      <p>A small graph neural network sees the board the way it’s built, as 54 corners joined by 72 edges. It gives two answers: which move looks best, and who is winning. It has about 279,000 parameters, so it runs fast on an ordinary processor.</p>
 
-  <figure style="margin:2rem 0 0">
-    <div class="shot"><img src="img/puma-arena.jpg" width="1400" height="693" alt="The Catan arena: a hex board of resource tiles with number tokens, a game log, the bank, and panels for The Puma and the human player." /></div>
-    <figcaption class="cap">The browser arena where people play it best-of-five. The board, rules and animations are mine; the game engine underneath is Catanatron.</figcaption>
-  </figure>
+      <h3>Training</h3>
+      <p>I trained it with PPO, a reinforcement learning method, over 2,885 rounds and about 779 million positions. Early games dragged on and often never finished, so at first I gave it a small extra reward to push games toward an end. That reward shrank to zero by round 200, and from then on only winning counted. The average game went from 174 turns to 87 as it got better.</p>
 
-  <div class="stats" style="grid-template-columns:repeat(auto-fit,minmax(170px,1fr))">
-    <div class="stat"><b>779M</b><span>training positions</span></div>
-    <div class="stat"><b>4.0M</b><span>self-play games</span></div>
-    <div class="stat"><b>46 h</b><span>of compute on one PC</span></div>
-    <div class="stat"><b>279K</b><span>network parameters</span></div>
-  </div>
+      <h3>Making it fit on one PC</h3>
+      <p>Eleven processes play games at the same time and send their positions through shared memory to a twelfth, which runs the network on the graphics card about 130 positions at a time. By the end it was getting through 4,625 positions a second. The PC has a Ryzen 5 3600, a GTX 1080 and 16 GB of memory.</p>
 
-  <h2 id="how">How it works</h2>
-  <p><strong>The model.</strong> A small graph neural network reads the board as a graph of its 54 corners and 72 edges. It has two outputs: a policy (which move looks best) and a value (who is winning). It has about 279,000 parameters, small enough to run fast on a CPU at play time.</p>
-  <p><strong>The search.</strong> At each decision, an AlphaZero-style tree search guided by the network looks ahead. At the practice table that is about 3 seconds and roughly 1,000 simulations per move on a single CPU process; forced moves are instant.</p>
-  <p><strong>Training.</strong> Self-play reinforcement learning with PPO, over 2,885 iterations and about 4.0 million games. Early on, games were long and often didn't finish, so a small shaping reward nudged them toward an end. It faded to zero by iteration 200, and after that the only reward was winning. Average game length fell from 174 turns to 87 as the bot improved.</p>
-  <p><strong>The pipeline.</strong> Eleven CPU worker processes play games in parallel and send positions through shared memory to a single GPU process, which evaluates them in batches of about 130. Over the last 100 iterations that sustained 4,625 positions and 15,700 network evaluations per second, on an AMD Ryzen 5 3600 (6 cores), a GTX 1080 and 16 GB of RAM.</p>
-  <p><strong>Fair play.</strong> The arena tells the bot only what a player at the table could know: the board, its own cards, public counts and the dice history. It never sees your hand or which development cards you hold, and every move takes at least two seconds so speed can't leak information.</p>
-
-  <h2 id="results">Results</h2>
-  <p>Every number below is for the version the arena serves (checkpoint 2,885, about 779 million positions) or its own training run, measured on the same PC.</p>
-
-  <figure class="chart" style="margin:1.5rem 0">
-    <div class="chart-title">How often The Puma wins</div>
-    <p class="chart-sub">Share of games won. Whiskers are 95% intervals (normal approximation); the line marks an even 50%.</p>
-    <div class="bars">
-      <div class="bar-row" tabindex="0" aria-label="Catanatron AlphaBeta: 98.5 percent">
-        <div class="bar-name">Catanatron AlphaBeta<small>network alone, no search</small></div>
-        <div class="track" aria-hidden="true"><span class="grid" style="left:25%"></span><span class="grid" style="left:75%"></span><span class="grid" style="left:100%"></span><span class="even" style="left:50%"></span><span class="fill" style="width:98.5%"></span><span class="ci" style="left:96%;width:3.5%"></span></div>
-        <div class="val">98.5%</div>
-        <div class="tip" role="tooltip">197 of 200 games.</div>
-      </div>
-      <div class="bar-row" tabindex="0" aria-label="Ladder bot rated 1462 with search: 60 percent">
-        <div class="bar-name">Ladder bot, rated 1462<small>1 s of search a move</small></div>
-        <div class="track" aria-hidden="true"><span class="grid" style="left:25%"></span><span class="grid" style="left:75%"></span><span class="grid" style="left:100%"></span><span class="even" style="left:50%"></span><span class="fill" style="width:60%"></span><span class="ci" style="left:53.2%;width:13.6%"></span></div>
-        <div class="val">60.0%</div>
-        <div class="tip" role="tooltip">120 of 200 games.</div>
-      </div>
-      <div class="bar-row" tabindex="0" aria-label="Ladder bot rated 1462, network alone: 54.5 percent">
-        <div class="bar-name">Ladder bot, rated 1462<small>network alone, no search</small></div>
-        <div class="track" aria-hidden="true"><span class="grid" style="left:25%"></span><span class="grid" style="left:75%"></span><span class="grid" style="left:100%"></span><span class="even" style="left:50%"></span><span class="fill" style="width:54.5%"></span><span class="ci" style="left:47.6%;width:13.8%"></span></div>
-        <div class="val">54.5%</div>
-        <div class="tip" role="tooltip">109 of 200 games.</div>
-      </div>
-      <div class="bar-row" tabindex="0" aria-label="Search bot rated about 1700: 52 percent">
-        <div class="bar-name">Search bot, rated ~1700<small>its search capped; 1 s for The Puma</small></div>
-        <div class="track" aria-hidden="true"><span class="grid" style="left:25%"></span><span class="grid" style="left:75%"></span><span class="grid" style="left:100%"></span><span class="even" style="left:50%"></span><span class="fill" style="width:52%"></span><span class="ci" style="left:45.1%;width:13.8%"></span></div>
-        <div class="val">52.0%</div>
-        <div class="tip" role="tooltip">104 of 200 games.</div>
-      </div>
-      <div class="bar-row" tabindex="0" aria-label="Its own 389M-position version: 52.3 percent">
-        <div class="bar-name">Itself at 389M positions<small>network alone, 600 games</small></div>
-        <div class="track" aria-hidden="true"><span class="grid" style="left:25%"></span><span class="grid" style="left:75%"></span><span class="grid" style="left:100%"></span><span class="even" style="left:50%"></span><span class="fill" style="width:52.3%"></span><span class="ci" style="left:48.3%;width:8%"></span></div>
-        <div class="val">52.3%</div>
-        <div class="tip" role="tooltip">314 of 600 games.</div>
-      </div>
+      <h3>Playing</h3>
+      <p>Against people it also looks ahead, using the same kind of tree search as AlphaZero. It takes about three seconds a move and tries roughly a thousand continuations. It only knows what a player at the table would know, so it can’t see your hand or your development cards. Every move takes at least two seconds, because an instant reply could give something away.</p>
     </div>
-    <div class="axis" aria-hidden="true">
-      <div></div>
-      <div class="ticks"><span style="left:0%">0%</span><span style="left:25%">25%</span><span style="left:50%">50%</span><span style="left:75%">75%</span><span style="left:100%">100%</span></div>
-      <div></div>
+  </section>
+
+  <section class="sec" id="results">
+    <h2>Results</h2>
+    <div class="body">
+      <table>
+        <thead><tr><th>Opponent</th><th>Games won</th><th>Win rate</th></tr></thead>
+        <tbody>
+          <tr><td>Catanatron’s AlphaBeta bot <span class="quiet">The Puma not looking ahead</span></td><td>197 of 200</td><td>98.5%</td></tr>
+          <tr><td>OpenHex bot rated 1462 <span class="quiet">The Puma looking ahead for 1 second</span></td><td>120 of 200</td><td>60% ± 7</td></tr>
+          <tr><td>OpenHex bot rated 1462 <span class="quiet">The Puma not looking ahead</span></td><td>109 of 200</td><td>54.5% ± 7</td></tr>
+          <tr><td>OpenHex bot rated about 1700 <span class="quiet">The Puma looking ahead for 1 second</span></td><td>104 of 200</td><td>52% ± 7</td></tr>
+          <tr><td>Itself, halfway through training <span class="quiet">Neither looking ahead</span></td><td>314 of 600</td><td>52.3% ± 4</td></tr>
+        </tbody>
+      </table>
+      <p>The 200-game matches used 100 boards, each played twice with the seats swapped. The ± figures are 95% intervals.</p>
+      <p>OpenHex keeps a ladder of rated Catan bots. The 1700 bot normally searches for longer than I let it here, so 52% flatters The Puma. I haven’t entered it on the ladder, so it has no rating of its own.</p>
+      <p>Against people it was 11–3 when I wrote this. That’s only fourteen games.</p>
     </div>
-    <figcaption class="chart-foot">
-      <details>
-        <summary>Show as a table</summary>
-        <table class="data">
-          <thead><tr><th>Opponent</th><th>Setup</th><th>Won</th><th>Win rate</th><th>95% interval</th></tr></thead>
-          <tbody>
-            <tr><td>Catanatron AlphaBeta (depth 2, no peeking at hidden cards)</td><td>network alone</td><td>197 / 200</td><td>98.5%</td><td>≈96–99.5%</td></tr>
-            <tr><td>OpenHex ladder bot, neural network, rated 1462</td><td>1 s search</td><td>120 / 200</td><td>60.0%</td><td>±6.8</td></tr>
-            <tr><td>OpenHex ladder bot, neural network, rated 1462</td><td>network alone</td><td>109 / 200</td><td>54.5%</td><td>±6.9</td></tr>
-            <tr><td>OpenHex search bot, rated ~1700, search capped below its ladder setting</td><td>1 s search</td><td>104 / 200</td><td>52.0%</td><td>±6.9</td></tr>
-            <tr><td>Its own 389M-position checkpoint</td><td>network alone</td><td>314 / 600</td><td>52.3%</td><td>±4.0</td></tr>
-          </tbody>
-        </table>
-      </details>
-    </figcaption>
-  </figure>
+  </section>
 
-  <p><strong>Against Catanatron.</strong> With the network alone and no search, it won 195 to 200 of 200 games at every one of 29 checkpoints from 389 million to 769 million positions.</p>
-  <p><strong>Against the OpenHex ladder.</strong> Each match was 200 games on 100 boards with seats swapped, refereed by the opponent's own engine. With one second of search a move it beat a neural-network bot rated 1462 (60%), and it held an even 52% against a stronger search bot whose search was capped well below its ladder setting. The Puma isn't registered on the ladder, so it has no official rating.</p>
-  <p><strong>Against people.</strong> It is 11–3 against human players at the practice table so far. Fourteen games is a small sample, so read it as a sign it holds up, not a measurement.</p>
+  <section class="sec">
+    <h2>Code</h2>
+    <div class="body">
+      <p>The <a href="https://github.com/johngpuma/catan-1v1-arena">table people play on</a> is open source. The training code isn’t public yet.</p>
+      <p>You can <a href="https://storage-pc.tail9c6d7c.ts.net/">play The Puma in your browser</a> when my PC at home is on. If the page doesn’t load, it’s off.</p>
+    </div>
+  </section>
 
-  <h2>Code</h2>
-  <p>The browser arena is open source: <a href="https://github.com/johngpuma/catan-1v1-arena" target="_blank" rel="noopener">github.com/johngpuma/catan-1v1-arena</a>. The training and search code is not public yet.</p>
-  <p style="margin-bottom:4rem"><a href="index.html">← Back to the homepage</a></p>
 </main>
-
-<footer>
-  <div class="container foot">
-    <span>© 2026 John Pumayalli</span>
-    <nav aria-label="Contact"><a href="mailto:johnpuma@stanford.edu">Email</a><a href="https://github.com/johngpuma" target="_blank" rel="noopener">GitHub</a><a href="https://linkedin.com/in/johnpumayalli" target="_blank" rel="noopener">LinkedIn</a><a href="John_Pumayalli_Resume.pdf">Resume</a></nav>
-  </div>
-</footer>
-
-<script src="theme.js"></script>
 </body>
 </html>

@@ -2,261 +2,74 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>John Pumayalli</title>
-  <meta name="description" content="John Pumayalli: Stanford coterminal M.S. student in CS (AI). Self-play reinforcement learning and the cloud infrastructure ML runs on. Open to Summer 2027 ML engineering internships." />
-  <meta name="theme-color" content="#faf9f6" />
-  <script>
-    (function () {
-      var t = 'light';
-      try { t = localStorage.getItem('theme') || 'light'; } catch (e) {}
-      document.documentElement.setAttribute('data-theme', t === 'dark' ? 'dark' : 'light');
-    })();
-  </script>
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Instrument+Serif&display=swap" rel="stylesheet" />
+  <meta name="description" content="John Pumayalli is a Stanford student working on machine learning and the cloud systems it runs on." />
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
+<main class="page">
 
-<nav class="top">
-  <div class="container nav-inner">
-    <a class="nav-logo" href="#top">jp<span>.</span></a>
-    <div class="nav-right">
-      <ul class="nav-links">
-        <li><a href="#puma">The Puma</a></li>
-        <li><a href="#work">Work</a></li>
-        <li><a href="#experience">Experience</a></li>
-        <li><a href="John_Pumayalli_Resume.pdf">Resume</a></li>
-      </ul>
-      <button class="theme-toggle" id="theme-toggle" type="button" aria-label="Switch to dark theme">
-        <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
-        <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
-      </button>
+  <header class="sec">
+    <div class="body">
+      <h1>John Pumayalli</h1>
+      <p>I’m a student at Stanford. I finish my bachelor’s in Symbolic Systems in June 2027 and my master’s in computer science in March 2028, both with a focus on AI.</p>
+      <p>I also work at the Graduate School of Business with Professor Julien Clement on OrgOS, a research project that studies how companies make decisions by reading their Slack messages and meeting transcripts. I run the Google Cloud side of it. Part of the job is privacy. People’s names are replaced before anything is stored, and no company’s data can be seen by another.</p>
+      <p>I’m looking for an internship for summer 2027.</p>
+      <p class="contact"><a href="mailto:johnpuma@stanford.edu">johnpuma@stanford.edu</a> <a href="John_Pumayalli_Resume.pdf">Resume</a> <a href="https://www.linkedin.com/in/johnpumayalli">LinkedIn</a> <a href="https://github.com/johngpuma">GitHub</a></p>
     </div>
-  </div>
-</nav>
+  </header>
 
-<main id="top">
+  <section class="sec" id="work">
+    <h2>Projects</h2>
+    <div class="body">
 
-<!-- HERO -->
-<section class="hero">
-  <div class="container">
-    <h1>John Pumayalli</h1>
-    <p class="pitch">I build machine learning systems and the cloud infrastructure they run on.</p>
-    <p class="status"><span class="dot" aria-hidden="true"></span>Open to Summer 2027 ML engineering internships</p>
-    <p class="intro prose">I trained <a href="#puma">The Puma</a>, a Catan bot that learned from 779 million positions of self-play, and I run the Google Cloud platform for OrgOS, an LLM research pipeline at Stanford's Graduate School of Business.</p>
-    <p class="facts">Stanford · coterminal M.S. Computer Science (AI), March 2028 · B.S. Symbolic Systems (AI), June 2027</p>
-    <div class="buttons">
-      <a class="btn btn-primary" href="John_Pumayalli_Resume.pdf">Resume (PDF)</a>
-      <a class="btn" href="https://github.com/johngpuma" target="_blank" rel="noopener">GitHub</a>
-      <a class="btn" href="mailto:johnpuma@stanford.edu">Email</a>
-      <a class="btn" href="https://linkedin.com/in/johnpumayalli" target="_blank" rel="noopener">LinkedIn</a>
-    </div>
-  </div>
-</section>
-
-<!-- THE PUMA -->
-<section id="puma">
-  <div class="container">
-    <p class="label">Featured project</p>
-    <h2>The Puma</h2>
-    <p class="puma-kicker">A Catan 1v1 bot trained from scratch by self-play on one gaming PC.</p>
-
-    <div class="puma-grid">
-      <div>
-        <p class="prose">It never saw a human game. It learned only by playing against itself, about four million games in two days of compute, and now beats Catanatron's search bot 197 games out of 200 without searching at all.</p>
-        <ul class="points">
-          <li><strong>Model:</strong> a 279K-parameter graph neural network over the board's corners and edges, predicting the best move and who's winning.</li>
-          <li><strong>Training:</strong> PPO from self-play; a shaping reward faded to zero by iteration 200, leaving winning as the only goal.</li>
-          <li><strong>Systems:</strong> 11 CPU workers feed one GPU through shared memory, batching about 130 positions per call.</li>
-        </ul>
-        <div class="buttons" style="margin-top:1.5rem">
-          <a class="btn btn-primary" href="https://storage-pc.tail9c6d7c.ts.net/" target="_blank" rel="noopener">Play The Puma ↗</a>
-          <a class="btn" href="puma.html">Read the writeup</a>
-          <a class="btn" href="https://github.com/johngpuma/catan-1v1-arena" target="_blank" rel="noopener">Arena code ↗</a>
-        </div>
-        <p class="play-note">Best of five, in your browser; just pick a username. It runs live on my home PC, so if the page doesn't load, the arena is offline; try again later.</p>
+      <div class="item" id="puma">
+        <h3>The Puma</h3>
+        <p>A bot that plays one-on-one Catan. It has never seen a human game. It learned by playing itself about four million times, which took 46 hours on my gaming PC. It now wins 197 out of 200 games against the strongest bot in Catanatron, an open-source Catan simulator, and it went 11–3 in its first games against people.</p>
+        <p class="links"><a href="puma.html">How it works</a> <a href="https://github.com/johngpuma/catan-1v1-arena">Code for the game table</a></p>
       </div>
-      <figure>
-        <a class="shot" href="https://storage-pc.tail9c6d7c.ts.net/" target="_blank" rel="noopener" aria-label="Play The Puma in the browser arena"><img src="img/puma-arena.jpg" width="1400" height="693" alt="The Catan arena: a hex board of resource tiles with number tokens, a game log, the bank, and panels for The Puma and the human player." loading="lazy" /></a>
-        <figcaption class="cap">The browser arena I built for playing it. Click to play.</figcaption>
-      </figure>
-    </div>
 
-    <div class="stats">
-      <div class="stat"><b>779M</b><span>training positions from about 4 million self-play games</span></div>
-      <div class="stat"><b>46 h</b><span>of compute on one Ryzen 5 3600 and a GTX 1080</span></div>
-      <div class="stat"><b>98.5%</b><span>win rate against Catanatron's AlphaBeta bot, network alone (197 of 200)</span></div>
-    </div>
-
-    <figure class="chart">
-      <div class="chart-title">How often The Puma wins</div>
-      <p class="chart-sub">Share of games won. Whiskers are 95% intervals; the line marks an even 50%.</p>
-      <div class="bars">
-        <div class="bar-row" tabindex="0" aria-label="Catanatron AlphaBeta: 98.5 percent">
-          <div class="bar-name">Catanatron AlphaBeta<small>network alone, no search</small></div>
-          <div class="track" aria-hidden="true"><span class="grid" style="left:25%"></span><span class="grid" style="left:75%"></span><span class="grid" style="left:100%"></span><span class="even" style="left:50%"></span><span class="fill" style="width:98.5%"></span><span class="ci" style="left:96%;width:3.5%"></span></div>
-          <div class="val">98.5%</div>
-          <div class="tip" role="tooltip">197 of 200 games. 195–200 of 200 at all 29 checkpoints from 389M to 769M positions.</div>
-        </div>
-        <div class="bar-row" tabindex="0" aria-label="OpenHex ladder bot rated 1462: 60 percent">
-          <div class="bar-name">Ladder bot, rated 1462<small>1 s of search a move</small></div>
-          <div class="track" aria-hidden="true"><span class="grid" style="left:25%"></span><span class="grid" style="left:75%"></span><span class="grid" style="left:100%"></span><span class="even" style="left:50%"></span><span class="fill" style="width:60%"></span><span class="ci" style="left:53.2%;width:13.6%"></span></div>
-          <div class="val">60.0%</div>
-          <div class="tip" role="tooltip">120 of 200 games (±6.8 points) against a neural-network bot from the OpenHex ladder.</div>
-        </div>
-        <div class="bar-row" tabindex="0" aria-label="OpenHex search bot rated about 1700: 52 percent">
-          <div class="bar-name">Search bot, rated ~1700<small>its search capped</small></div>
-          <div class="track" aria-hidden="true"><span class="grid" style="left:25%"></span><span class="grid" style="left:75%"></span><span class="grid" style="left:100%"></span><span class="even" style="left:50%"></span><span class="fill" style="width:52%"></span><span class="ci" style="left:45.1%;width:13.8%"></span></div>
-          <div class="val">52.0%</div>
-          <div class="tip" role="tooltip">104 of 200 games (±6.9 points): an even match.</div>
-        </div>
+      <div class="item">
+        <h3>Talking to the Machine Teammate</h3>
+        <p>A paper I wrote for Professor Jeff Hancock’s class about software teams that work with AI agents. When people reply to an agent instead of a colleague, they say “thanks” about a fifth as often but “please” almost three times as often, and most of those pleases turn out to be part of a command. Teams also accepted agents’ code less often than people’s, by about six percentage points.</p>
       </div>
-      <div class="axis" aria-hidden="true">
-        <div></div>
-        <div class="ticks"><span style="left:0%">0%</span><span style="left:25%">25%</span><span style="left:50%">50%</span><span style="left:75%">75%</span><span style="left:100%">100%</span></div>
-        <div></div>
+
+      <div class="item">
+        <h3>Beyond Pip Counting</h3>
+        <p>Most players choose their first settlements by adding up how often each number gets rolled, which is called pip counting. Jack Lofwall, Michael Reller and I simulated 99,999 games for our machine learning class and found that this is barely better than guessing at who will win. How scarce your resources are and where you sit in the turn order tell you much more. We boiled the model down to eight rules a person could use.</p>
+        <p class="links"><a href="CS229_Catan_Final_Report.pdf">Paper</a> <a href="CS229_Catan_Poster.pdf">Poster</a></p>
       </div>
-      <figcaption class="chart-foot">200-game matches on 100 boards with seats swapped. Method, the self-match, and a table are in the <a href="puma.html#results">writeup</a>.</figcaption>
-    </figure>
-  </div>
-</section>
 
-<!-- SELECTED WORK -->
-<section id="work">
-  <div class="container">
-    <p class="label">Selected work</p>
-    <h2>Other projects</h2>
-    <div class="rows">
-
-      <article class="row">
-        <div class="when">CS 229 · 2026</div>
-        <div>
-          <h3>Beyond Pip Counting: Interpretable ML for Catan Openings</h3>
-          <p class="result">A learned model beats the standard heuristic at predicting who wins from the opening: <strong>AUC 0.73 vs. 0.54</strong> on ~100K simulated games.</p>
-          <ul class="points">
-            <li>52 features (resource scarcity, turn order, opponent overlap), split by game so no game leaks across train and test.</li>
-            <li>Compared logistic regression, XGBoost, an MLP and SVMs; scored with AUC and Brier score for calibration.</li>
-            <li>Explained with SHAP and distilled into 8 human-readable rules that keep 62% of the model's edge.</li>
-          </ul>
-          <div class="meta">
-            <span class="links"><a href="CS229_Catan_Final_Report.pdf">Paper</a><a href="CS229_Catan_Poster.pdf">Poster</a></span>
-            <span class="chips"><span class="chip">Python</span><span class="chip">XGBoost</span><span class="chip">SHAP</span><span class="chip">scikit-learn</span></span>
-          </div>
-        </div>
-      </article>
-
-      <article class="row">
-        <div class="when">Stanford GSB<br>2026–now</div>
-        <div>
-          <h3>OrgOS: infrastructure for an LLM research pipeline</h3>
-          <p class="result">The Google Cloud platform behind a system that turns a company's Slack and meetings into <strong>workstreams, decisions and owners</strong>.</p>
-          <ul class="points">
-            <li>Cloud Run and PostgreSQL across dev, production and a research environment, with per-company row-level security and people de-identified before storage.</li>
-            <li>Per-pull-request preview environments: every PR gets its own backend, AI agent and frontend on a sanitized database clone.</li>
-            <li>A release pipeline that promotes the exact images dev runs, plus a measured cost audit of the always-on services.</li>
-          </ul>
-          <div class="meta">
-            <span class="links"><a href="SymSys_Poster_Sharing_Internal_Data.pdf">Research poster</a></span>
-            <span class="chips"><span class="chip">Google Cloud</span><span class="chip">Terraform</span><span class="chip">PostgreSQL</span><span class="chip">GitHub Actions</span></span>
-          </div>
-        </div>
-      </article>
-
-      <article class="row">
-        <div class="when">COMM 324 · 2026</div>
-        <div>
-          <h3>Talking to the Machine Teammate</h3>
-          <p class="result">Across <strong>7.7M agent-authored pull requests</strong>, agent PRs merge 6.4 points less often than human PRs (p = .008).</p>
-          <ul class="points">
-            <li>Research paper for Prof. Jeff Hancock on how human reviewers treat AI coding agents, across 2,800+ repositories.</li>
-            <li>Most of the gap comes from agents that post under bot accounts.</li>
-          </ul>
-          <div class="meta">
-            <span class="chips"><span class="chip">Python</span><span class="chip">pandas</span><span class="chip">Statistics</span></span>
-          </div>
-        </div>
-      </article>
-
-      <article class="row">
-        <div class="when">Side project · 2026</div>
-        <div>
-          <h3>Colonist 1v1 Post-Game Analyzer</h3>
-          <p class="result">Replays a finished online game and <strong>scores every move by win probability</strong>, flagging blunders. Post-game only.</p>
-          <ul class="points">
-            <li>A Chrome extension records games by decoding the site's WebSocket / MessagePack traffic.</li>
-            <li>Maps the 54-corner, 72-edge board onto the Catanatron engine; seeded Monte Carlo rollouts score each decision.</li>
-          </ul>
-          <div class="meta">
-            <span class="links"><a href="https://catan-bot-two.vercel.app/" target="_blank" rel="noopener">Try it ↗</a></span>
-            <span class="chips"><span class="chip">JavaScript</span><span class="chip">Python</span><span class="chip">Monte Carlo</span></span>
-          </div>
-        </div>
-      </article>
+      <div class="item">
+        <h3>Oh Hell score pad</h3>
+        <p>A score pad for the card game Oh Hell. My grandfather liked the first version but had trouble telling when he was entering bids and when he was entering tricks, so I rebuilt it to make the two look nothing alike.</p>
+        <p class="links"><a href="oh-hell/">Open the score pad</a></p>
+      </div>
 
     </div>
-  </div>
-</section>
+  </section>
 
-<!-- EXPERIENCE -->
-<section id="experience">
-  <div class="container">
-    <p class="label">Background</p>
-    <h2>Experience</h2>
-    <div class="rows">
-      <article class="row">
-        <div class="when">Mar 2026 – now</div>
-        <div>
-          <h3>Software Engineer and Research Assistant</h3>
-          <p class="where">Stanford Graduate School of Business · Prof. Julien Clement</p>
-          <p class="result">I build and run the OrgOS platform described above, managed with Terraform, and lead its cost, performance and access-control work.</p>
-        </div>
-      </article>
-      <article class="row">
-        <div class="when">Oct – Nov 2026</div>
-        <div>
-          <h3>Section Leader, Probability for AI</h3>
-          <p class="where">Stanford University · Chris Piech and Mehran Sahami</p>
-          <p class="result">I led a weekly live section of a free Stanford course on the math behind modern AI, for learners around the world. Named a Section Leader All Star, one of 24 chosen from more than 500 section leaders, for student feedback and for help beyond my own section.</p>
-        </div>
-      </article>
-      <article class="row">
-        <div class="when">Summer 2022</div>
-        <div>
-          <h3>Front End Developer</h3>
-          <p class="where">Flourish · Dartmouth, NH</p>
-          <p class="result">Built the front end of a mobile app that helps people with chronic conditions track their health and share it with doctors (React Native, Node.js, MongoDB).</p>
-        </div>
-      </article>
-      <article class="row">
-        <div class="when">Summer 2021</div>
-        <div>
-          <h3>Research Assistant</h3>
-          <p class="where">Colorado School of Mines · Dr. Chuan Yue</p>
-          <p class="result">Reverse-engineered the Grammarly browser extension with a student team to find and evaluate privacy and security vulnerabilities.</p>
-        </div>
-      </article>
+  <section class="sec" id="experience">
+    <h2>Other work</h2>
+    <div class="body">
+      <dl>
+        <dt>2026</dt><dd>Taught a section of Probability for AI, a free online Stanford course. I was one of 24 section leaders, out of more than 500, recognized for student feedback and for helping beyond my own section.</dd>
+        <dt>2025</dt><dd>Counselor at Stanford Sierra Camp</dd>
+        <dt>2021–2024</dt><dd>Assistant and IT at the Telluride Science &amp; Innovation Center, summers</dd>
+        <dt>2022</dt><dd>Front end for a health-tracking app at Flourish</dd>
+        <dt>2021</dt><dd>Research on browser extension privacy with Dr. Chuan Yue at the Colorado School of Mines</dd>
+      </dl>
     </div>
-    <p class="also"><strong>Also:</strong> Counselor at Stanford Sierra Camp (2025) · Assistant/IT at the Telluride Science &amp; Innovation Center (summers 2021–24) · Alumni Chair, Sigma Phi Epsilon · Performer with Mestiza Qoyllacha, an Indigenous dance collective in Peru's Sacred Valley (2012–now). Spanish and English native, Italian intermediate.</p>
+  </section>
 
-    <div class="edu">
-      <h3>Education</h3>
-      <p>Stanford University: coterminal M.S. in Computer Science, AI specialization (expected March 2028), and B.S. in Symbolic Systems, AI concentration (expected June 2027, GPA 3.61). Courses include Machine Learning (CS 229), Artificial Intelligence (CS 221), Decision Making under Uncertainty (CS 238), Algorithms (CS 161) and Probability (CS 109).</p>
+  <section class="sec">
+    <h2>Outside work</h2>
+    <div class="body">
+      <p>I play tournament bridge and I surf. Since 2012 I’ve danced with Mestiza Qoyllacha, an Indigenous dance collective in Peru’s Sacred Valley. I grew up speaking Spanish and English, and I get by in Italian.</p>
     </div>
-  </div>
-</section>
+  </section>
 
 </main>
-
-<footer>
-  <div class="container foot">
-    <span>© 2026 John Pumayalli</span>
-    <nav aria-label="Contact"><a href="mailto:johnpuma@stanford.edu">Email</a><a href="https://github.com/johngpuma" target="_blank" rel="noopener">GitHub</a><a href="https://linkedin.com/in/johnpumayalli" target="_blank" rel="noopener">LinkedIn</a><a href="John_Pumayalli_Resume.pdf">Resume</a></nav>
-  </div>
-</footer>
-
-<script src="theme.js"></script>
 </body>
 </html>
