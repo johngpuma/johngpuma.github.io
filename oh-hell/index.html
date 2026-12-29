@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Oh Hell Scorekeeper</title>
 <meta name="description" content="Keeps score for the card game Oh Hell: bids, tricks, dealer and standings. Free, no sign-up.">
 <link rel="canonical" href="https://johngpuma.github.io/oh-hell/">
@@ -19,658 +19,507 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-180.png">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light dark;--onbg:#fff;
---bg:#7a1626;--bg2:#8e1d30;--pad:#ffffff;--ink:#18100f;--mute:#6d5e5c;--line:#e6dcda;--red:#c8102e;--ok:#1f6b45;--chip:#f6f0ef}
-@media(prefers-color-scheme:dark){:root{--bg:#2a0a10;--bg2:#3a0f18;--pad:#1b1416;--ink:#f3ece9;--mute:#a8999a;--line:#3a2c2e;--red:#ff5a6e;--ok:#5fd197;--chip:#261c1e}}
+/* Blue screen = bids. Gold screen = tricks won. Burgundy = everything else.
+   Always dark text on light panels. Anything with a raised edge can be tapped; nothing else has one. */
+:root{color-scheme:light;--ink:#17110f;--soft:#4d423f;--panel:#fff;--tile:#f1ecea;--line:#8d7f7b;--bad:#9b0019;--good:#0f5132;
+--bg:#7a1626;--on:#fff;--act:#7a1626;--act2:#4c0b16;--tint:#f8e7ea}
+.t-bid{--bg:#123c73;--on:#fff;--act:#123c73;--act2:#08213f;--tint:#dfeafa}
+.t-won{--bg:#f5b82e;--on:#17110f;--act:#5a3500;--act2:#321d00;--tint:#fdeebf}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip;
-background-image:repeating-linear-gradient(45deg,var(--bg2) 0 2px,transparent 2px 14px),repeating-linear-gradient(-45deg,var(--bg2) 0 2px,transparent 2px 14px);min-height:100vh}
-.wrap{max-width:880px;margin:0 auto;padding:clamp(16px,4vw,40px) max(4vw,12px) 60px}
-header{display:flex;justify-content:space-between;align-items:end;gap:12px;flex-wrap:wrap;color:var(--onbg);margin-bottom:16px}
-h1{font:700 clamp(32px,7vw,48px)/1.05 "Barlow Condensed",sans-serif;margin:0;text-wrap:balance}
-h1 span{opacity:.75;font-weight:600}
-h2{font:700 24px/1.1 "Barlow Condensed",sans-serif;margin:0 0 12px}
-.card{background:var(--pad);border-radius:14px;padding:clamp(16px,3vw,24px);box-shadow:0 10px 30px rgba(0,0,0,.3);margin-bottom:16px}
-.muted{color:var(--mute);font-size:14px}
-label{display:block;font-weight:600;font-size:14px;margin-bottom:6px}
-input[type=text],input[type=number],select{font:16px Barlow,sans-serif;width:100%;padding:10px 12px;min-height:44px;border:1px solid var(--line);border-radius:10px;background:var(--chip);color:var(--ink)}
-input:focus-visible,select:focus-visible,button:focus-visible{outline:3px solid var(--red);outline-offset:2px}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:14px}
-.names{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,180px),1fr));gap:10px;margin-top:6px}
-button{font:600 16px Barlow,sans-serif;min-height:44px;padding:0 18px;border-radius:10px;border:1px solid var(--line);background:var(--chip);color:var(--ink);cursor:pointer}
-button.primary{background:var(--red);border-color:var(--red);color:#fff}
-button.ghost{background:transparent;color:var(--onbg);border-color:rgba(255,255,255,.4)}
-button:disabled{opacity:.4;cursor:not-allowed}
-.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
-.toggle{display:flex;align-items:center;gap:10px;min-height:44px;font-weight:500}
-.toggle input{width:22px;height:22px;accent-color:var(--red)}
-.step{display:flex;align-items:center;gap:6px}
-.step button{width:44px;padding:0;font-size:22px;line-height:1}
-.step output{font:700 28px/1 "Barlow Condensed",sans-serif;min-width:40px;text-align:center;font-variant-numeric:tabular-nums}
-.roundhead{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:baseline;margin-bottom:10px}
-.big{font:700 clamp(40px,9vw,56px)/1 "Barlow Condensed",sans-serif}
-.big small{font-size:.45em;color:var(--mute);font-weight:600}
-.pips{display:flex;gap:4px;flex-wrap:wrap;margin:8px 0 14px}
-.pip{width:18px;height:8px;border-radius:4px;background:var(--line)}
-.pip.done{background:var(--mute)}.pip.now{background:var(--red)}
-.plist{display:grid;gap:8px}
-.pl{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;padding:10px 12px;border-radius:12px;background:var(--chip)}
-.pl .nm{font-weight:600;overflow-wrap:anywhere}
-.pl .sub{font-size:13px;color:var(--mute)}
-.tag{display:inline-block;font-size:13px;font-weight:600;padding:1px 8px;border-radius:99px;background:var(--red);color:#fff;margin-left:6px;white-space:nowrap}
-.status{margin:14px 0;padding:10px 14px;border-radius:10px;background:var(--chip);font-weight:500}
-.status.warn{color:var(--red)}.status.good{color:var(--ok)}
-.stand{display:grid;gap:8px}
-.sr{display:grid;grid-template-columns:28px minmax(0,1fr) auto;gap:10px;align-items:center}
-.sr .rk{font:700 20px "Barlow Condensed",sans-serif;color:var(--mute)}
-.bar{height:10px;border-radius:5px;background:var(--line);margin-top:4px;overflow:hidden}
-.bar i{display:block;height:100%;background:var(--red);border-radius:5px;transition:width .4s}
-.sr .pts{font:700 26px "Barlow Condensed",sans-serif;font-variant-numeric:tabular-nums;text-align:right}
-.scroll{overflow-x:auto}
+html{font-size:17px;-webkit-text-size-adjust:100%;text-size-adjust:100%;overscroll-behavior-y:none;background:var(--bg)}
+body{margin:0;min-height:100vh;min-height:100dvh;background:var(--bg);color:var(--ink);font:1rem/1.35 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overscroll-behavior-y:none}
+button,select,input,a{touch-action:manipulation}
+#app{max-width:680px;margin:0 auto;padding:max(8px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left))}
+h1,h2,p{margin:0}
+h1{font-size:2.1rem;line-height:1.05;font-weight:800;letter-spacing:-.01em;color:var(--on)}
+h2{font-size:1.3rem;line-height:1.2;font-weight:700}
+.sub{color:var(--on);font-weight:600;font-size:1.05rem;margin-top:2px}
+.two-l{margin-top:0;font-weight:500}
+.note{color:var(--soft);font-size:1rem}
+.panel{background:var(--panel);border-radius:14px;padding:14px;margin-top:10px}
+.stack{display:grid;gap:10px}
+.bar{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px;color:var(--on);font-weight:600}
+.bar>div{display:flex;gap:8px}
+/* buttons */
+button{font-family:inherit;font-weight:700;font-size:1.1rem;line-height:1.15;color:var(--ink);background:#fff;border:2px solid var(--line);border-bottom-width:5px;border-radius:12px;min-height:52px;padding:6px 14px;cursor:pointer;-webkit-tap-highlight-color:transparent}
+button:active{border-bottom-width:2px;transform:translateY(3px)}
+button.go{background:var(--act);color:#fff;border-color:var(--act2);width:100%;min-height:64px;font-size:1.25rem}
+button.go small{display:block;font-size:1rem;font-weight:600;margin-top:2px}
+button.wide{width:100%}
+button.top{min-height:46px;font-size:1rem;padding:4px 14px}
+button:disabled{cursor:not-allowed;border-bottom-width:2px;border-style:dashed;background:#fff;color:#6b5f5c;transform:none}
+:focus-visible{outline:4px solid #0a64d8;outline-offset:2px;box-shadow:0 0 0 2px #fff}
+/* players */
+.rows{display:grid;gap:7px}
+.rows.two{grid-template-columns:1fr 1fr}
+.row{display:flex;justify-content:space-between;align-items:center;gap:8px;width:100%;text-align:left;min-height:52px;padding:4px 6px 4px 12px;font-size:1.2rem}
+.row.sel{background:var(--tint);border-color:var(--act);box-shadow:0 0 0 2px var(--act)}
+.row .nm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.row small{display:block;font-size:1rem;font-weight:600;color:var(--soft)}
+.val{flex:none;display:grid;place-items:center;min-width:46px;height:38px;border-radius:8px;font-size:1.5rem;font-weight:800;background:var(--act);color:#fff;font-variant-numeric:tabular-nums}
+.val.empty{background:transparent;border:2px dashed var(--line)}
+.row .nm{flex:1}.row .was{flex:none;font-size:1.1rem;font-weight:600;color:var(--soft)}
+.two .row{padding-left:9px;font-size:1.05rem}
+/* number pad */
+.dock{position:sticky;bottom:0;margin:10px -12px -12px;padding:12px 12px max(12px,env(safe-area-inset-bottom));background:#fff;border-radius:16px 16px 0 0;box-shadow:0 -4px 14px rgba(0,0,0,.28)}
+.dock h2{margin-bottom:8px;overflow-wrap:anywhere}
+.pad{display:grid;grid-template-columns:repeat(4,1fr);gap:9px}
+.pad.m{grid-template-columns:repeat(5,1fr)}.pad.l{grid-template-columns:repeat(6,1fr);gap:7px}
+.pad button{min-height:62px;font-size:1.75rem;font-weight:800;padding:0;font-variant-numeric:tabular-nums}
+.pad.m button{min-height:56px}.pad.l button{min-height:50px;font-size:1.4rem}
+.pad small{display:block;font-size:.95rem;font-weight:700;line-height:1}
+.pad .cur{background:var(--tint);border-color:var(--act)}
+.pad .no s{text-decoration-thickness:3px}
+.msg{font-weight:600;margin-bottom:10px}
+.msg.bad{color:var(--bad)}
+/* scores */
+.sr{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:4px 14px;align-items:center;padding:9px 2px;border-bottom:2px solid var(--tile)}
+.sr:last-child{border:0}
+.sr b{font-size:1.25rem;overflow-wrap:anywhere}
+.sr .pl{font-size:1.25rem;font-weight:700;color:var(--soft);font-variant-numeric:tabular-nums}
+.sr .tt{font-size:1.9rem;font-weight:800;min-width:2.2ch;text-align:right;line-height:1;font-variant-numeric:tabular-nums}
+.scroll{overflow-x:auto;margin:0 -14px;padding:0 14px}
 table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
-th,td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
-th{font-size:14px;font-weight:600;color:var(--mute)}
-th:first-child,td:first-child{text-align:left;position:sticky;left:0;background:var(--pad)}
-td .tot{font:700 20px "Barlow Condensed",sans-serif}
-td .bt{display:block;font-size:13px;color:var(--mute)}
-td.made .bt{color:var(--ok)}td.miss .bt{color:var(--red)}
-tbody tr{cursor:pointer}tbody tr:hover td{background:var(--chip)}
-tr.editing td{background:var(--chip)}
-.hide{display:none!important}
-.sheet-note{margin-top:8px}
-footer{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;color:var(--onbg);font-size:15px;margin-top:20px}
-footer a{color:inherit;display:inline-flex;align-items:center;min-height:44px}
-button.ghost:focus-visible,footer a:focus-visible{outline-color:#fff}
-@media(prefers-reduced-motion:reduce){.bar i{transition:none}}
-@media(max-width:600px){.pl{grid-template-columns:minmax(0,1fr) auto}th,td{padding:7px 6px}}
+th,td{padding:7px 5px;border-bottom:2px solid var(--tile);text-align:center;white-space:nowrap}
+th{max-width:7.5em;overflow:hidden;text-overflow:ellipsis}
+td b{display:block;font-size:1.35rem;line-height:1.15}
+th:first-child,td:first-child{position:sticky;left:0;background:#fff;text-align:left;padding-left:0}
+/* setup */
+.field{display:flex;justify-content:space-between;align-items:center;gap:12px;font-weight:600;font-size:1.1rem}
+.step{flex:none;display:flex;align-items:center;gap:8px}
+.step button{width:58px;font-size:1.7rem;padding:0}
+.step output{font-size:1.7rem;font-weight:800;min-width:2ch;text-align:center;font-variant-numeric:tabular-nums}
+input[type=text],select{font-family:inherit;font-weight:600;font-size:1.15rem;line-height:1.2;width:100%;min-height:54px;padding:8px 12px;border:2px solid var(--line);border-radius:10px;background:#fff;color:var(--ink)}
+input::placeholder{color:#6b5f5c;opacity:1}
+.nmrow{display:grid;grid-template-columns:1.6em 1fr;align-items:center;font-weight:700;font-size:1.15rem}
+.check{display:flex;gap:12px;align-items:center;min-height:52px;font-weight:600;font-size:1.05rem}
+.check input{width:30px;height:30px;flex:none;accent-color:var(--act)}
+footer{margin-top:16px}
+footer a{color:var(--on);display:flex;align-items:center;justify-content:center;min-height:48px;font-weight:600}
+dialog{border:0;border-radius:16px;padding:20px;width:min(420px,calc(100vw - 32px));color:var(--ink)}
+dialog::backdrop{background:rgba(0,0,0,.65)}
+#warn{background:#fff;color:var(--bad);font-weight:700;padding:12px;border-radius:10px;margin-bottom:8px}
+[hidden]{display:none!important}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+#app.entry{min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;padding-bottom:0}
+.entry .split{flex:1;display:flex;flex-direction:column}.entry .dock{margin-top:auto;margin-bottom:0}.entry .panel{margin-bottom:10px}
+/* short phones */
+@media(max-height:700px){.row{min-height:46px}.val{height:32px}.rows{gap:5px}h1{font-size:1.8rem}.pad button{min-height:54px}.pad.m button{min-height:48px}.dock{padding-top:8px}}
+/* phone on its side, tablets on their side: players left, numbers right */
+@media(orientation:landscape) and (min-width:560px){
+#app.entry{max-width:1000px}.entry .split{flex:none;display:grid;grid-template-columns:1fr 1fr;gap:12px;align-items:start}
+.entry .dock{position:sticky;top:8px;bottom:auto;margin:10px 0 0;border-radius:14px;box-shadow:none}}
 </style>
 </head>
 <body>
-<div class="wrap">
-  <header>
-    <h1>Oh Hell <span>score pad</span></h1>
-    <div class="row" id="topBtns"></div>
-  </header>
-
-  <!-- SETUP -->
-  <section id="setup" class="card">
-    <h2>New game</h2>
-    <div class="grid">
-      <div>
-        <label for="nPlayers">Players</label>
-        <div class="step">
-          <button type="button" id="pMinus" aria-label="Fewer players">−</button>
-          <output id="nPlayers">4</output>
-          <button type="button" id="pPlus" aria-label="More players">+</button>
-        </div>
-      </div>
-      <div>
-        <label for="startCards">Starting cards</label>
-        <input type="number" id="startCards" min="1" value="7" inputmode="numeric">
-        <div class="muted" id="maxNote"></div>
-      </div>
-      <div>
-        <label for="base">Base score (for making bid)</label>
-        <input type="number" id="base" value="5" inputmode="numeric">
-      </div>
-      <div>
-        <label for="perTrick">Plus per trick bid (when made)</label>
-        <input type="number" id="perTrick" value="1" min="0" inputmode="numeric">
-      </div>
-      <div>
-        <label for="miss">Missing your bid</label>
-        <select id="miss">
-          <option value="took">Score 1 per trick taken</option>
-          <option value="zero">Score 0</option>
-          <option value="diff">Lose 1 per trick off</option>
-          <option value="base">Lose the base score</option>
-        </select>
-      </div>
-      <div>
-        <label for="firstDealer">First dealer</label>
-        <select id="firstDealer"></select>
-      </div>
-    </div>
-    <label class="toggle"><input type="checkbox" id="backUp" checked> Go down to 1, then back up</label>
-    <label class="toggle"><input type="checkbox" id="hook" checked> Hook the dealer (bids can't total the cards dealt)</label>
-    <label class="toggle"><input type="checkbox" id="hookSkip1" checked> …except in the 1-card round</label>
-    <div class="muted" id="roundsNote"></div>
-    <h2 style="margin-top:18px">Names</h2>
-    <div class="names" id="names"></div>
-    <div class="row" style="margin-top:18px">
-      <button type="button" class="primary" id="startBtn">Start game</button>
-      <button type="button" id="cancelSetup" class="hide">Back to game</button>
-    </div>
-  </section>
-
-  <!-- GAME -->
-  <section id="game" class="hide">
-    <div class="card" id="roundCard"></div>
-    <div class="card">
-      <h2>Standings</h2>
-      <div class="stand" id="stand"></div>
-    </div>
-    <div class="card">
-      <details id="rules">
-        <summary style="cursor:pointer;min-height:44px;display:flex;align-items:center"><h2 style="margin:0">Scoring rules</h2></summary>
-        <p class="muted">Changing these recalculates every round already played.</p>
-        <div class="grid">
-          <div><label for="gBase">Base score (for making bid)</label><input type="number" id="gBase" inputmode="numeric"></div>
-          <div><label for="gPer">Plus per trick bid (when made)</label><input type="number" id="gPer" min="0" inputmode="numeric"></div>
-          <div><label for="gMiss">Missing your bid</label>
-            <select id="gMiss">
-              <option value="took">Score 1 per trick taken</option>
-              <option value="zero">Score 0</option>
-              <option value="diff">Lose 1 per trick off</option>
-              <option value="base">Lose the base score</option>
-            </select></div>
-        </div>
-        <label class="toggle"><input type="checkbox" id="gHook"> Hook the dealer (bids can't total the cards dealt)</label>
-        <label class="toggle"><input type="checkbox" id="gHookSkip1"> …except in the 1-card round</label>
-      </details>
-    </div>
-    <div class="card">
-      <h2>Score sheet</h2>
-      <div class="scroll" id="sheet"></div>
-      <div class="muted sheet-note">Each cell: running total, then bid / took. Tap a round to fix it.</div>
-    </div>
-  </section>
-
-  <footer>
-    <button type="button" class="ghost" id="shareBtn">Share this score pad</button>
-    <a href="https://johngpuma.github.io/">Made by John Pumayalli</a>
-  </footer>
-</div>
-
+<div id="warn" role="alert" hidden>This phone isn't letting the page save. Keep this page open, or write the scores down.</div>
+<main id="app"></main>
+<div id="live" class="vh" aria-live="polite"></div>
+<dialog id="leave">
+  <div class="stack">
+    <h2>Leave the score pad?</h2>
+    <p>Your scores are saved. They'll be here when you come back on this phone.</p>
+    <button type="button" class="go" data-a="stay">Stay here</button>
+    <button type="button" class="wide" data-a="leave">Leave</button>
+  </div>
+</dialog>
 <script>
-{
-const KEY = 'ohhell-score-pad-v1';
-let draftNames = ['', '', '', ''];
-let nPlayers = 4;
-let G = null;            // current game
-let editIdx = null;      // index of past round being edited, or null
+(function () {
+'use strict';
+const KEY = 'oh-hell-v3';
+const URL_ = 'https://johngpuma.github.io/oh-hell/';
+const RULES = { base: 5, per: 1, miss: 'took', hook: true, skip1: true };
+const MISS = { took: 'Score 1 for each trick won', zero: 'Score 0', diff: 'Lose 1 for each trick off', base: 'Lose the bonus' };
+
+// S.G is the game being played, S.past holds every earlier one. Nothing is ever deleted by a single tap.
+let S = { draft: { names: ['', '', '', ''], n: 4, start: 7, up: true, first: 0, rules: Object.assign({}, RULES) }, G: null, past: [] };
+let view = 'main';      // main | setup | sheet | menu | rules | past
+let armed = 0;          // taps before this moment are ignored (shaky or double taps)
 
 const $ = function (id) { return document.getElementById(id); };
 const esc = function (s) {
-  return String(s).replace(/[&<>"']/g, function (c) {
-    return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
-  });
+  return String(s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; });
 };
+const sum = function (a) { return a.reduce(function (x, y) { return x + (y || 0); }, 0); };
+const s_ = function (n, w) { return n + ' ' + w + (n === 1 ? '' : 's'); };
+const range = function (n) { return Array.from({ length: n }, function (_, i) { return i; }); };
 
+/* ---------- saving ---------- */
 function save() {
-  try { localStorage.setItem(KEY, JSON.stringify({ G: G, draftNames: draftNames, nPlayers: nPlayers })); } catch (e) {}
+  try { localStorage.setItem(KEY, JSON.stringify(S)); $('warn').hidden = true; }
+  catch (e) { $('warn').hidden = false; }
 }
 function load() {
   try {
-    const raw = localStorage.getItem(KEY);
-    if (!raw) return;
-    const d = JSON.parse(raw);
-    if (d.draftNames) {
-      draftNames = [];
-      for (let i = 0; i < d.draftNames.length; i++) {
-        const n = d.draftNames[i] || '';
-        // old saves stored the "Player N" defaults as real text; clear them so they show as placeholders
-        draftNames.push(/^Player \d+$/.test(n) ? '' : n);
-      }
-    }
-    if (d.nPlayers) nPlayers = d.nPlayers;
-    if (d.G) {
-      G = d.G;
-      // one-time update: games saved before the "points per trick taken" rule switch to it
-      if (!G.v) { G.miss = 'took'; G.v = 2; }
-      if (G.hookSkip1 === undefined) G.hookSkip1 = true;
-    }
+    const d = JSON.parse(localStorage.getItem(KEY));
+    if (d && d.draft && Array.isArray(d.past)) S = d;
   } catch (e) {}
 }
+function archive() {
+  if (S.G && S.G.rounds.length) { S.G.when = Date.now(); S.past.unshift(S.G); S.past.length = Math.min(S.past.length, 30); }
+  S.G = null;
+}
 
-/* ---------- setup ---------- */
-function maxCards(p) { return Math.floor(52 / p); }
-
-function buildSequence(start, backUp) {
-  const seq = [];
-  for (let c = start; c >= 1; c--) seq.push(c);
-  if (backUp) {
-    for (let c = 2; c <= start; c++) seq.push(c);
-  }
+/* ---------- game rules ---------- */
+function maxCards(n) { return Math.floor(52 / n); }
+function sequence(d) {
+  const top = Math.min(d.start, maxCards(d.n)), seq = [];
+  for (let c = top; c >= 1; c--) seq.push(c);
+  if (d.up) for (let c = 2; c <= top; c++) seq.push(c);
   return seq;
 }
+function newRound() {
+  const blank = S.G.players.map(function () { return null; });
+  S.G.cur = { bids: blank.slice(), tricks: blank.slice(), phase: 'bid' };
+  S.G.cur.sel = order(S.G.rounds.length)[0];
+}
+function dealer(r) { return (S.G.first + r) % S.G.players.length; }
+// left of the dealer bids first, the dealer bids last
+function order(r) { const n = S.G.players.length; return range(n).map(function (k) { return (dealer(r) + 1 + k) % n; }); }
+function points(bid, won) {
+  const R = S.G.rules;
+  if (bid === won) return R.base + R.per * bid;
+  return R.miss === 'took' ? won : R.miss === 'diff' ? -Math.abs(bid - won) : R.miss === 'base' ? -R.base : 0;
+}
+function totals() {
+  return S.G.players.map(function (_, i) { return sum(S.G.rounds.map(function (r) { return points(r.bids[i], r.tricks[i]); })); });
+}
+function hooked(cards) { const R = S.G.rules; return R.hook && !(cards === 1 && R.skip1); }
+function over() { return S.G.rounds.length >= S.G.seq.length; }
 
-function renderSetup() {
-  $('nPlayers').textContent = nPlayers;
-  while (draftNames.length < nPlayers) draftNames.push('');
-  let html = '';
-  for (let i = 0; i < nPlayers; i++) {
-    html += '<input type="text" id="nm' + i + '" aria-label="Player ' + (i + 1) + ' name" placeholder="Player ' + (i + 1) + '" value="' + esc(draftNames[i]) + '">';
-  }
-  $('names').innerHTML = html;
-  for (let i = 0; i < nPlayers; i++) {
-    $('nm' + i).addEventListener('input', function (e) { draftNames[i] = e.target.value; renderDealerSelect(); save(); });
-  }
-  renderDealerSelect();
-  updateNotes();
+// the round on screen: a fix to an old one, or the current one
+function active() {
+  const G = S.G;
+  return G.fix ? { d: G.fix, r: G.fix.r, fix: true } : { d: G.cur, r: G.rounds.length, fix: false };
 }
 
-function renderDealerSelect() {
-  const sel = $('firstDealer');
-  const prev = sel.value;
-  let html = '';
-  for (let i = 0; i < nPlayers; i++) {
-    html += '<option value="' + i + '">' + esc(draftNames[i] || ('Player ' + (i + 1))) + '</option>';
-  }
-  sel.innerHTML = html;
-  if (prev !== '' && Number(prev) < nPlayers) sel.value = prev;
+/* ---------- screens ---------- */
+function bar(left) {
+  return '<div class="bar"><span>' + left + '</span><div><button type="button" class="top" data-a="open" data-v="sheet">Scores</button>' +
+    '<button type="button" class="top" data-a="open" data-v="menu">Menu</button></div></div>';
 }
+function dealt(r) { return s_(S.G.seq[r], 'card') + ' each · ' + esc(S.G.players[dealer(r)]) + ' deals'; }
 
-function updateNotes() {
-  const mx = maxCards(nPlayers);
-  $('startCards').max = mx;
-  $('maxNote').textContent = 'Max ' + mx + ' with ' + nPlayers + ' players';
-  let start = parseInt($('startCards').value, 10);
-  if (!(start >= 1)) start = 1;
-  const seq = buildSequence(Math.min(start, mx), $('backUp').checked);
-  $('roundsNote').textContent = seq.length + ' rounds: ' + seq.join(' · ');
-}
+function entryScreen() {
+  const G = S.G, a = active(), d = a.d, bid = d.phase === 'bid', cards = G.seq[a.r], ord = order(a.r), dl = dealer(a.r);
+  const vals = bid ? d.bids : d.tricks, tot = sum(vals), full = vals.every(function (v) { return v !== null; });
+  let h = a.fix
+    ? '<div class="bar"><span>Fixing round ' + (a.r + 1) + '</span><div><button type="button" class="top" data-a="fixcancel">Cancel</button></div></div>'
+    : bar('Round ' + (a.r + 1) + ' of ' + G.seq.length);
+  h += '<h1>' + (bid ? 'Bidding' : 'Tricks won') + '</h1><p class="sub">' + (bid ? 'Step 1 of 3: before the hand' : 'Step 3 of 3: after the hand') + '</p><p class="sub two-l">' + dealt(a.r) + '</p>';
+  h += '<div class="split"><div class="panel"><div class="rows' + (ord.length > 5 ? ' two' : '') + '">' + ord.map(function (i) {
+    const v = vals[i];
+    return '<button type="button" class="row' + (d.sel === i ? ' sel' : '') + '" data-a="sel" data-v="' + i + '" aria-pressed="' + (d.sel === i) + '"><span class="nm">' + esc(G.players[i]) +
+      (bid ? (i === dl ? '<small>Dealer</small>' : '') : ord.length > 5 ? '<small>Bid ' + d.bids[i] + '</small>' : '') + '</span>' +
+      (!bid && ord.length <= 5 ? '<span class="was">bid ' + d.bids[i] + '</span>' : '') +
+      (v === null ? '<span class="val empty"><span class="vh">not entered</span></span>' : '<span class="val">' + v + '</span>') + '</button>';
+  }).join('') + '</div>' + (!bid && !a.fix && vals.every(function (v) { return v === null; }) ?
+    '<button type="button" class="wide top" style="margin-top:12px" data-a="notyet">Go back, still playing</button>' : '') + '</div><div class="dock">';
 
-$('pMinus').addEventListener('click', function () { if (nPlayers > 2) { nPlayers--; renderSetup(); save(); } });
-$('pPlus').addEventListener('click', function () { if (nPlayers < 10) { nPlayers++; renderSetup(); save(); } });
-$('startCards').addEventListener('input', updateNotes);
-$('backUp').addEventListener('change', updateNotes);
-
-$('startBtn').addEventListener('click', function () {
-  const mx = maxCards(nPlayers);
-  let start = parseInt($('startCards').value, 10);
-  if (!(start >= 1)) start = 1;
-  if (start > mx) start = mx;
-  const players = [];
-  for (let i = 0; i < nPlayers; i++) {
-    const n = (draftNames[i] || '').trim();
-    players.push(n || ('Player ' + (i + 1)));
-  }
-  G = {
-    players: players,
-    base: Number($('base').value) || 0,
-    perTrick: Number($('perTrick').value) || 0,
-    miss: $('miss').value,
-    v: 2,
-    hook: $('hook').checked,
-    hookSkip1: $('hookSkip1').checked,
-    seq: buildSequence(start, $('backUp').checked),
-    firstDealer: Number($('firstDealer').value) || 0,
-    rounds: [],
-    cur: null
-  };
-  newCurrent();
-  editIdx = null;
-  save();
-  showGame();
-});
-
-$('cancelSetup').addEventListener('click', showGame);
-
-/* ---------- game logic ---------- */
-function newCurrent() {
-  const zeros = [];
-  for (let i = 0; i < G.players.length; i++) zeros.push(0);
-  G.cur = { bids: zeros.slice(), tricks: zeros.slice(), phase: 'bid' };
-}
-
-function dealerOf(r) { return (G.firstDealer + r) % G.players.length; }
-
-// order players bid in: left of dealer first, dealer last
-function bidOrder(r) {
-  const n = G.players.length;
-  const d = dealerOf(r);
-  const order = [];
-  for (let k = 1; k <= n; k++) order.push((d + k) % n);
-  return order;
-}
-
-function roundScore(bid, took) {
-  if (bid === took) return G.base + G.perTrick * bid;
-  if (G.miss === 'took') return took;
-  if (G.miss === 'diff') return -Math.abs(bid - took);
-  if (G.miss === 'base') return -G.base;
-  return 0;
-}
-
-function totalsThrough(lastIdx) {
-  const t = [];
-  for (let i = 0; i < G.players.length; i++) t.push(0);
-  for (let r = 0; r <= lastIdx; r++) {
-    const rd = G.rounds[r];
-    for (let i = 0; i < G.players.length; i++) t[i] += roundScore(rd.bids[i], rd.tricks[i]);
-  }
-  return t;
-}
-
-function sum(arr) {
-  let s = 0;
-  for (let i = 0; i < arr.length; i++) s += arr[i];
-  return s;
-}
-
-/* ---------- rendering ---------- */
-function showGame() {
-  $('setup').classList.add('hide');
-  $('game').classList.remove('hide');
-  renderGame();
-}
-
-function showSetup() {
-  $('game').classList.add('hide');
-  $('setup').classList.remove('hide');
-  $('cancelSetup').classList.toggle('hide', !G);
-  renderSetup();
-}
-
-function renderTop() {
-  let html = '';
-  if (G && !$('game').classList.contains('hide')) {
-    html += '<button type="button" class="ghost" id="undoBtn"' + (G.rounds.length ? '' : ' disabled') + '>Undo round</button>';
-    html += '<button type="button" class="ghost" id="newBtn">New game</button>';
-  }
-  $('topBtns').innerHTML = html;
-  if ($('undoBtn')) $('undoBtn').addEventListener('click', undoRound);
-  if ($('newBtn')) $('newBtn').addEventListener('click', confirmNew);
-}
-
-let confirmArmed = false;
-function confirmNew() {
-  if (!confirmArmed) {
-    confirmArmed = true;
-    $('newBtn').textContent = 'Tap again to confirm';
-    setTimeout(function () { confirmArmed = false; if ($('newBtn')) $('newBtn').textContent = 'New game'; }, 3000);
-    return;
-  }
-  confirmArmed = false;
-  draftNames = [];
-  for (let i = 0; i < G.players.length; i++) {
-    draftNames.push(/^Player \d+$/.test(G.players[i]) ? '' : G.players[i]);
-  }
-  nPlayers = G.players.length;
-  showSetup();
-}
-
-function undoRound() {
-  if (!G.rounds.length) return;
-  const last = G.rounds.pop();
-  G.cur = { bids: last.bids.slice(), tricks: last.tricks.slice(), phase: 'tricks' };
-  editIdx = null;
-  save();
-  renderGame();
-}
-
-function renderRules() {
-  $('gBase').value = G.base;
-  $('gPer').value = G.perTrick;
-  $('gMiss').value = G.miss;
-  $('gHook').checked = G.hook;
-  $('gHookSkip1').checked = G.hookSkip1 !== false;
-  $('gHookSkip1').disabled = !G.hook;
-}
-function rulesChanged() {
-  G.base = Number($('gBase').value) || 0;
-  G.perTrick = Number($('gPer').value) || 0;
-  G.miss = $('gMiss').value;
-  G.hook = $('gHook').checked;
-  G.hookSkip1 = $('gHookSkip1').checked;
-  $('gHookSkip1').disabled = !G.hook;
-  save();
-  if (editIdx === null) renderRound();
-  renderStandings();
-  renderSheet();
-}
-$('gBase').addEventListener('input', rulesChanged);
-$('gPer').addEventListener('input', rulesChanged);
-$('gMiss').addEventListener('change', rulesChanged);
-$('gHook').addEventListener('change', rulesChanged);
-$('gHookSkip1').addEventListener('change', rulesChanged);
-
-// is the dealer hooked this round?
-function hookApplies(cards) {
-  if (!G.hook) return false;
-  if (cards === 1 && G.hookSkip1 !== false) return false;
-  return true;
-}
-
-function renderGame() {
-  renderTop();
-  renderRules();
-  renderRound();
-  renderStandings();
-  renderSheet();
-}
-
-function stepper(kind, i, val, max) {
-  return '<div class="step">' +
-    '<button type="button" data-k="' + kind + '" data-i="' + i + '" data-d="-1" aria-label="Decrease"' + (val <= 0 ? ' disabled' : '') + '>−</button>' +
-    '<output>' + val + '</output>' +
-    '<button type="button" data-k="' + kind + '" data-i="' + i + '" data-d="1" aria-label="Increase"' + (val >= max ? ' disabled' : '') + '>+</button>' +
-    '</div>';
-}
-
-function renderRound() {
-  const card = $('roundCard');
-  const finished = G.rounds.length >= G.seq.length && editIdx === null;
-
-  // pip strip
-  let pips = '<div class="pips" aria-hidden="true">';
-  for (let r = 0; r < G.seq.length; r++) {
-    let cls = 'pip';
-    const active = editIdx !== null ? editIdx : G.rounds.length;
-    if (r < G.rounds.length) cls += ' done';
-    if (r === active && !finished) cls += ' now';
-    pips += '<span class="' + cls + '"></span>';
-  }
-  pips += '</div>';
-
-  if (finished) {
-    const t = totalsThrough(G.rounds.length - 1);
-    let best = -Infinity;
-    for (let i = 0; i < t.length; i++) if (t[i] > best) best = t[i];
-    const winners = [];
-    for (let i = 0; i < t.length; i++) if (t[i] === best) winners.push(G.players[i]);
-    card.innerHTML = '<div class="muted">Game over</div><div class="big">' + esc(winners.join(' & ')) + '</div>' +
-      '<p>' + (winners.length > 1 ? 'Tie' : 'Wins') + ' with ' + best + ' points.</p>' + pips +
-      '<div class="row"><button type="button" class="primary" id="againBtn">Play again, same players</button></div>';
-    $('againBtn').addEventListener('click', function () {
-      G.rounds = [];
-      newCurrent();
-      save();
-      renderGame();
-    });
-    return;
-  }
-
-  const r = editIdx !== null ? editIdx : G.rounds.length;
-  const data = editIdx !== null ? G.rounds[editIdx] : G.cur;
-  const phase = editIdx !== null ? 'edit' : G.cur.phase;
-  const cards = G.seq[r];
-  const d = dealerOf(r);
-  const order = bidOrder(r);
-  const bidTotal = sum(data.bids);
-  const trickTotal = sum(data.tricks);
-
-  let html = '<div class="roundhead"><div><div class="muted">' +
-    (editIdx !== null ? 'Editing round ' : 'Round ') + (r + 1) + ' of ' + G.seq.length + '</div>' +
-    '<div class="big">' + cards + ' <small>card' + (cards === 1 ? '' : 's') + '</small></div></div>' +
-    '<div style="text-align:right"><div class="muted">Dealer</div><div style="font-weight:600">' + esc(G.players[d]) + '</div></div></div>' + pips;
-
-  html += '<div class="muted" style="margin-bottom:8px">' +
-    (phase === 'bid' ? 'Bidding — left of dealer goes first' : phase === 'tricks' ? 'Tricks taken' : 'Fix bids and tricks, then save') + '</div>';
-
-  html += '<div class="plist">';
-  for (let k = 0; k < order.length; k++) {
-    const i = order[k];
-    let sub = '';
-    let ctrl = '';
-    if (phase === 'bid') {
-      if (i === d && hookApplies(cards)) {
-        const banned = cards - (bidTotal - data.bids[i]);
-        if (banned >= 0 && banned <= cards) sub = "Can't bid " + banned;
-      }
-      ctrl = stepper('bids', i, data.bids[i], cards);
-    } else if (phase === 'tricks') {
-      sub = 'Bid ' + data.bids[i];
-      if (data.tricks[i] === data.bids[i]) sub += ' · making it';
-      ctrl = stepper('tricks', i, data.tricks[i], cards);
-    } else {
-      sub = '';
-      ctrl = '<div class="row" style="gap:12px"><div><div class="muted" style="font-size:13px">Bid</div>' + stepper('bids', i, data.bids[i], cards) + '</div>' +
-        '<div><div class="muted" style="font-size:13px">Took</div>' + stepper('tricks', i, data.tricks[i], cards) + '</div></div>';
-    }
-    html += '<div class="pl"><div><div class="nm">' + esc(G.players[i]) + (i === d ? '<span class="tag">Dealer</span>' : '') + '</div>' +
-      (sub ? '<div class="sub">' + sub + '</div>' : '') + '</div>' + ctrl + '</div>';
-  }
-  html += '</div>';
-
-  // status + actions
-  let status = '';
-  let cls = '';
-  let canGo = true;
-  if (phase === 'bid') {
-    const diff = bidTotal - cards;
-    status = 'Bids total ' + bidTotal + ' of ' + cards + ' — ' +
-      (diff === 0 ? 'exactly even' : diff > 0 ? 'overbid by ' + diff : 'underbid by ' + (-diff));
-    if (hookApplies(cards) && diff === 0) { status += '. The dealer has to change their bid.'; cls = 'warn'; canGo = false; }
-    html += '<div class="status ' + cls + '">' + status + '</div>';
-    html += '<div class="row"><button type="button" class="primary" id="lockBids"' + (canGo ? '' : ' disabled') + '>Lock bids</button></div>';
+  if (d.sel !== null) {
+    const i = d.sel, nm = esc(G.players[i]);
+    const others = vals.every(function (v, k) { return k === i || v !== null; });
+    const left = cards - (tot - (vals[i] || 0));
+    const no = bid && i === dl && others && hooked(cards) && left >= 0 ? left : -1;
+    h += '<h2>' + (bid ? 'How many will ' + nm + ' bid?' : 'How many tricks did ' + nm + ' win?') + '</h2>';
+    if (no >= 0) h += '<p class="msg">The dealer can\'t bid ' + no + '. Bids can\'t add up to ' + cards + '.</p>';
+    h += '<div class="pad' + (cards > 13 ? ' l' : cards > 7 ? ' m' : '') + '">' + range(cards + 1).map(function (n) {
+      const own = !bid && n === d.bids[i];
+      return '<button type="button" data-a="num" data-v="' + n + '"' + (n === no ? ' disabled class="no" aria-label="' + n + ', not allowed"><s>' + n + '</s>' :
+        (vals[i] === n ? ' class="cur"' : '') + '>' + n + (own ? '<small>made it</small>' : '')) + '</button>';
+    }).join('') + '</div>';
+  } else if (bid) {
+    const diff = tot - cards, stop = hooked(cards) && diff === 0;
+    h += stop ? '<p class="msg bad">Bids add up to exactly ' + cards + ', which isn\'t allowed. ' + esc(G.players[dl]) + ' (dealer) must change. Tap their name above.</p>'
+      : '<p class="msg">' + s_(tot, 'trick') + ' bid, ' + cards + ' to win: ' + (diff > 0 ? 'overbid by ' + diff : diff < 0 ? 'underbid by ' + -diff : 'exactly even') + '. To change a bid, tap the name.</p>';
+    if (!stop) h += '<button type="button" class="go" data-a="bidsdone">' + (a.fix ? 'Next: check tricks won' : 'Bids are done. Play the hand') + '</button>';
   } else {
-    if (trickTotal !== cards) {
-      status = 'Tricks total ' + trickTotal + ' — need ' + cards;
-      cls = 'warn';
-      canGo = false;
-    } else {
-      status = 'Tricks add up';
-      cls = 'good';
+    const ok = tot === cards;
+    h += ok ? '<p class="msg">All ' + s_(cards, 'trick') + ' counted. To change one, tap the name.</p>'
+      : '<p class="msg bad">That adds up to ' + s_(tot, 'trick') + ', but ' + (cards === 1 ? 'only 1 was' : cards + ' were') + ' played. Tap a name above to fix it.</p>';
+    if (ok) h += '<button type="button" class="go" data-a="score">' + (a.fix ? 'Save the fix' : 'Add up the scores') + '</button>';
+  }
+  return [h + '</div></div>', bid ? 't-bid' : 't-won', 'entry'];
+}
+
+function playScreen() {
+  const G = S.G, r = G.rounds.length, c = G.cur, diff = sum(c.bids) - G.seq[r];
+  return [bar('Round ' + (r + 1) + ' of ' + G.seq.length) + '<h1>Play the hand</h1><p class="sub">Step 2 of 3: scores come after</p><p class="sub two-l">' + dealt(r) + '</p>' +
+    '<div class="panel"><h2>What everyone bid</h2>' + order(r).map(function (i) {
+      return '<div class="sr"><b>' + esc(G.players[i]) + '</b><span></span><span class="tt">' + c.bids[i] + '</span></div>'; }).join('') +
+    '<p class="note">' + (diff > 0 ? 'Overbid by ' + diff : diff < 0 ? 'Underbid by ' + -diff : 'Exactly even') + '</p></div>' +
+    '<div class="stack" style="margin-top:14px"><button type="button" class="go" style="background:#f5b82e;color:#17110f;border-color:#a87400" data-a="handover">The hand is over<small>Enter tricks won</small></button>' +
+    '<button type="button" class="wide" data-a="rebid">Change a bid</button></div>', 't-bid', ''];
+}
+
+function ranked() {
+  const t = totals();
+  return range(t.length).sort(function (a, b) { return t[b] - t[a]; }).map(function (i) { return { i: i, t: t[i] }; });
+}
+function scoreList(last) {
+  const G = S.G;
+  return ranked().map(function (x) {
+    let mid = '<span></span>', sub = '';
+    if (last) {
+      const b = last.bids[x.i], w = last.tricks[x.i], p = points(b, w);
+      mid = '<span class="pl">' + (p >= 0 ? '+' : '−') + Math.abs(p) + '</span>';
+      sub = '<div class="note">' + (b === w ? '✓ Made ' + b : '✗ Bid ' + b + ', won ' + w) + '</div>';
     }
-    html += '<div class="status ' + cls + '">' + status + '</div>';
-    if (phase === 'tricks') {
-      html += '<div class="row"><button type="button" class="primary" id="scoreBtn"' + (canGo ? '' : ' disabled') + '>Score round</button>' +
-        '<button type="button" id="backBids">Back to bids</button></div>';
-    } else {
-      html += '<div class="row"><button type="button" class="primary" id="saveEdit"' + (canGo ? '' : ' disabled') + '>Save changes</button>' +
-        '<button type="button" id="cancelEdit">Cancel</button></div>';
-    }
+    return '<div class="sr"><div><b>' + esc(G.players[x.i]) + '</b>' + sub + '</div>' + mid + '<span class="tt">' + x.t + '</span></div>';
+  }).join('');
+}
+function doneScreen() {
+  const G = S.G, n = G.rounds.length, last = G.rounds[n - 1];
+  const fix = '<button type="button" class="wide" data-a="fix" data-v="' + (n - 1) + '">Fix round ' + n + '</button>';
+  if (over()) {
+    const rk = ranked(), win = rk.filter(function (x) { return x.t === rk[0].t; }).map(function (x) { return esc(G.players[x.i]); });
+    return [bar('Game over') + '<h1>' + win.join(' and ') + (win.length > 1 ? ' tie!' : ' wins!') + '</h1><p class="sub">' + rk[0].t + ' points</p>' +
+      '<div class="panel"><h2>Final scores</h2>' + scoreList(last) + '</div><div class="stack" style="margin-top:14px"><button type="button" class="go" style="background:#fff;color:var(--ink);border-color:var(--line)" data-a="again">Play again<small>Same players</small></button>' + fix + '</div>' + foot(), '', ''];
   }
-  card.innerHTML = html;
-
-  const steppers = card.querySelectorAll('[data-k]');
-  for (let s = 0; s < steppers.length; s++) {
-    steppers[s].addEventListener('click', function (e) {
-      const b = e.currentTarget;
-      const k = b.dataset.k;
-      const i = Number(b.dataset.i);
-      const next = data[k][i] + Number(b.dataset.d);
-      if (next < 0 || next > cards) return;
-      data[k][i] = next;
-      if (editIdx === null) save();
-      renderRound();
-      if (editIdx !== null) return;
-    });
-  }
-  if ($('lockBids')) $('lockBids').addEventListener('click', function () {
-    G.cur.phase = 'tricks';
-    for (let i = 0; i < G.players.length; i++) G.cur.tricks[i] = 0;
-    save(); renderRound();
-  });
-  if ($('backBids')) $('backBids').addEventListener('click', function () { G.cur.phase = 'bid'; save(); renderRound(); });
-  if ($('scoreBtn')) $('scoreBtn').addEventListener('click', function () {
-    G.rounds.push({ bids: G.cur.bids.slice(), tricks: G.cur.tricks.slice() });
-    newCurrent();
-    save();
-    renderGame();
-  });
-  if ($('saveEdit')) $('saveEdit').addEventListener('click', function () {
-    editIdx = null; editBackup = null; save(); renderGame();
-  });
-  if ($('cancelEdit')) $('cancelEdit').addEventListener('click', function () {
-    if (editBackup) G.rounds[editIdx] = editBackup;
-    editIdx = null; editBackup = null; renderGame();
-  });
+  return [bar('Round ' + n + ' of ' + G.seq.length) + '<h1>Scores</h1><p class="sub">Round ' + n + ' is finished</p><div class="panel">' + scoreList(last) + '</div>' +
+    '<div class="stack" style="margin-top:14px"><button type="button" class="go" style="background:#123c73;border-color:#fff" data-a="next">Start round ' + (n + 1) + '<small>' + dealt(n) + '</small></button>' + fix + '</div>', '', ''];
 }
 
-let editBackup = null;
-function startEdit(r) {
-  if (editIdx !== null && editBackup) G.rounds[editIdx] = editBackup;
-  editIdx = r;
-  editBackup = { bids: G.rounds[r].bids.slice(), tricks: G.rounds[r].tricks.slice() };
-  renderGame();
-  $('roundCard').scrollIntoView({ behavior: 'smooth', block: 'start' });
+function back(label) { return '<div class="bar"><button type="button" class="top" data-a="close">' + label + '</button></div>'; }
+function foot() {
+  return '<footer class="stack"><button type="button" class="wide" data-a="share">Share this score pad</button><a href="https://johngpuma.github.io/">Made by John Pumayalli</a></footer>';
 }
 
-function renderStandings() {
-  const t = G.rounds.length ? totalsThrough(G.rounds.length - 1) : G.players.map(function () { return 0; });
-  const idx = [];
-  for (let i = 0; i < G.players.length; i++) idx.push(i);
-  idx.sort(function (a, b) { return t[b] - t[a]; });
-  let top = 0;
-  for (let i = 0; i < t.length; i++) if (t[i] > top) top = t[i];
-  let html = '';
-  let rank = 0;
-  for (let k = 0; k < idx.length; k++) {
-    const i = idx[k];
-    if (k === 0 || t[i] !== t[idx[k - 1]]) rank = k + 1;
-    const pct = top > 0 ? Math.max(0, t[i]) / top * 100 : 0;
-    // made count
-    let made = 0;
-    for (let r = 0; r < G.rounds.length; r++) if (G.rounds[r].bids[i] === G.rounds[r].tricks[i]) made++;
-    html += '<div class="sr"><div class="rk">' + rank + '</div><div><div style="font-weight:600;overflow-wrap:anywhere">' + esc(G.players[i]) +
-      ' <span class="muted">made ' + made + '/' + G.rounds.length + '</span></div><div class="bar"><i style="width:' + pct.toFixed(1) + '%"></i></div></div>' +
-      '<div class="pts">' + t[i] + '</div></div>';
-  }
-  $('stand').innerHTML = html;
+function sheetScreen() {
+  const G = S.G, run = G.players.map(function () { return 0; });
+  let h = back('← Back to the game') + '<h1>Score sheet</h1><div class="panel"><div class="scroll"><table><thead><tr><th scope="col">Round</th>' +
+    G.players.map(function (p) { return '<th scope="col">' + esc(p) + '</th>'; }).join('') + '</tr></thead><tbody>';
+  G.rounds.forEach(function (rd, r) {
+    h += '<tr><td><button type="button" class="top" data-a="fix" data-v="' + r + '" aria-label="Fix round ' + (r + 1) + '">' + (r + 1) + ': Fix</button></td>' + G.players.map(function (_, i) {
+      run[i] += points(rd.bids[i], rd.tricks[i]);
+      return '<td><b>' + run[i] + '</b>' + rd.bids[i] + ' / ' + rd.tricks[i] + (rd.bids[i] === rd.tricks[i] ? ' ✓' : ' ✗') + '</td>';
+    }).join('') + '</tr>';
+  });
+  h += '</tbody></table></div>' + (G.rounds.length ? '<p class="note" style="margin-top:10px">Big number: total so far. Below it: bid / tricks won.</p>' : '<p style="margin-top:12px">No rounds finished yet.</p>') + '</div>';
+  return [h, '', ''];
 }
 
-function renderSheet() {
-  let html = '<table><thead><tr><th>Round</th>';
-  for (let i = 0; i < G.players.length; i++) html += '<th>' + esc(G.players[i]) + '</th>';
-  html += '</tr></thead><tbody>';
-  const run = [];
-  for (let i = 0; i < G.players.length; i++) run.push(0);
-  for (let r = 0; r < G.seq.length; r++) {
-    const played = r < G.rounds.length;
-    html += '<tr' + (played ? ' data-r="' + r + '"' : '') + (r === editIdx ? ' class="editing"' : '') + '><td><b>' + (r + 1) + '</b> <span class="muted">· ' + G.seq[r] + ' card' + (G.seq[r] === 1 ? '' : 's') + '</span></td>';
-    for (let i = 0; i < G.players.length; i++) {
-      if (!played) { html += '<td class="muted">—</td>'; continue; }
-      const rd = G.rounds[r];
-      run[i] += roundScore(rd.bids[i], rd.tricks[i]);
-      const ok = rd.bids[i] === rd.tricks[i];
-      html += '<td class="' + (ok ? 'made' : 'miss') + '"><span class="tot">' + run[i] + '</span><span class="bt">' + rd.bids[i] + ' / ' + rd.tricks[i] + (ok ? ' ✓' : ' ✗') + '</span></td>';
-    }
-    html += '</tr>';
-  }
-  html += '</tbody></table>';
-  $('sheet').innerHTML = html;
-  const rows = $('sheet').querySelectorAll('tr[data-r]');
-  for (let k = 0; k < rows.length; k++) {
-    rows[k].addEventListener('click', function (e) { startEdit(Number(e.currentTarget.dataset.r)); });
-  }
+function menuScreen() {
+  const alone = matchMedia('(display-mode: standalone)').matches || navigator.standalone;
+  return [back('← Back to the game') + '<h1>Menu</h1><div class="panel stack"><p>Scores save by themselves after every tap.</p>' +
+    '<button type="button" class="wide" data-a="open" data-v="rules">Scoring rules</button>' +
+    '<button type="button" class="wide" data-a="open" data-v="past">Past games</button>' +
+    '<button type="button" class="wide" data-a="open" data-v="setup">New game</button>' +
+    '<button type="button" class="wide" data-a="share">Share this score pad</button></div>' +
+    (alone ? '' : '<div class="panel"><h2>Put it on your home screen</h2><p>On an iPhone, tap Safari\'s Share button, then Add to Home Screen. Do this between games: the new icon starts with a fresh score pad.</p></div>'), '', ''];
 }
+
+function stepper(key, val, lo, hi, label) {
+  return '<div class="step"><button type="button" data-a="step" data-v="' + key + ':-1"' + (val <= lo ? ' disabled' : '') + ' aria-label="Less: ' + label + '">−</button><output>' + val + '</output>' +
+    '<button type="button" data-a="step" data-v="' + key + ':1"' + (val >= hi ? ' disabled' : '') + ' aria-label="More: ' + label + '">+</button></div>';
+}
+function rulesFields(R) {
+  return '<div class="field"><span>Bonus for making your bid</span>' + stepper('base', R.base, 0, 50, 'bonus') + '</div>' +
+    '<div class="field"><span>Plus, for each trick bid</span>' + stepper('per', R.per, 0, 20, 'points per trick') + '</div>' +
+    '<label class="stack" style="gap:6px;font-weight:600;font-size:1.1rem">If you miss your bid<select data-r="miss">' + Object.keys(MISS).map(function (k) {
+      return '<option value="' + k + '"' + (R.miss === k ? ' selected' : '') + '>' + MISS[k] + '</option>'; }).join('') + '</select></label>' +
+    '<label class="check"><input type="checkbox" data-r="hook"' + (R.hook ? ' checked' : '') + '>Bids can\'t add up to the cards dealt (the dealer has to adjust)</label>' +
+    (R.hook ? '<label class="check"><input type="checkbox" data-r="skip1"' + (R.skip1 ? ' checked' : '') + '>Except in the 1-card round</label>' : '');
+}
+function rulesScreen() {
+  return [back('← Back') + '<h1>Scoring rules</h1><div class="panel stack"><p>A change here re-adds every round already played.</p>' + rulesFields(S.G.rules) + '</div>', '', ''];
+}
+function pastScreen() {
+  const cur = S.G;
+  const h = S.past.map(function (g, k) {
+    S.G = g; const rk = ranked(), done = over(); S.G = cur;
+    return '<div class="panel stack"><div><h2>' + new Date(g.when).toLocaleDateString(undefined, { weekday: 'long', month: 'long', day: 'numeric' }) + '</h2><p>' +
+      rk.map(function (x) { return esc(g.players[x.i]) + ' ' + x.t; }).join(', ') + '</p>' + (done ? '' : '<p class="note">Stopped after ' + s_(g.rounds.length, 'round') + '</p>') +
+      '</div><button type="button" class="wide" data-a="reopen" data-v="' + k + '">Open this game</button></div>';
+  }).join('');
+  return [back('← Back') + '<h1>Past games</h1>' + (h || '<div class="panel"><p>No earlier games yet. When you start a new game, the old one is kept here.</p></div>'), '', ''];
+}
+function dealerOptions() {
+  const d = S.draft;
+  return range(d.n).map(function (i) { return '<option value="' + i + '"' + (d.first === i ? ' selected' : '') + '>' + esc((d.names[i] || '').trim() || 'Player ' + (i + 1)) + '</option>'; }).join('');
+}
+function setupScreen() {
+  const d = S.draft, R = d.rules, mx = maxCards(d.n), top = Math.min(d.start, mx), seq = sequence(d);
+  return [(S.G ? back('← Back to the current game') : '') + '<h1>Oh Hell score pad</h1>' +
+    '<div class="panel stack"><div class="field"><h2>Players</h2>' + stepper('n', d.n, 2, 10, 'players') + '</div><p class="note">Go clockwise around the table.</p>' +
+    range(d.n).map(function (i) { return '<label class="nmrow"><span>' + (i + 1) + '</span><input type="text" data-n="' + i + '" aria-label="Player ' + (i + 1) + ' name" placeholder="Name" autocomplete="off" autocapitalize="words" enterkeyhint="next" maxlength="20" value="' + esc(d.names[i] || '') + '"></label>'; }).join('') +
+    '<label class="stack" style="gap:6px;font-weight:600;font-size:1.1rem">Who deals first?<select data-d="first">' + dealerOptions() + '</select></label></div>' +
+    '<div class="panel stack"><div class="field"><span>Cards in the first round</span>' + stepper('start', top, 1, mx, 'cards') + '</div>' +
+    '<label class="check"><input type="checkbox" data-d="up"' + (d.up ? ' checked' : '') + '>Go down to 1, then back up</label><p class="note">' + s_(seq.length, 'round') + ': ' + seq.join(', ') + '</p>' +
+    '<details' + (setupScreen.open ? ' open' : '') + '><summary style="min-height:52px;display:list-item;padding:14px 0;font-weight:700;font-size:1.1rem;cursor:pointer">Scoring rules</summary><div class="stack">' + rulesFields(R) + '</div></details></div>' +
+    '<div style="margin-top:14px"><button type="button" class="go" style="background:#123c73;border-color:#fff" data-a="start">Start the game</button>' +
+    (S.G && S.G.rounds.length ? '<p class="sub" style="margin-top:8px">Your current game will be kept in Past games.</p>' : '') + '</div>' +
+    (S.past.length && !S.G ? '<button type="button" class="wide" style="margin-top:12px" data-a="open" data-v="past">Past games</button>' : '') + foot(), '', ''];
+}
+
+let shown = '';
+function render() {
+  const G = S.G;
+  if (!G && view !== 'past') view = 'setup';
+  const at = document.activeElement && document.activeElement.dataset && document.activeElement.dataset.a ? document.activeElement.dataset : null;
+  const key = at && '[data-a="' + at.a + '"]' + (at.v !== undefined ? '[data-v="' + at.v + '"]' : '');
+  const scr = view === 'setup' ? setupScreen() : view === 'sheet' ? sheetScreen() : view === 'menu' ? menuScreen() : view === 'rules' ? rulesScreen() : view === 'past' ? pastScreen()
+    : G.fix || G.cur.phase === 'bid' || G.cur.phase === 'tricks' ? entryScreen() : G.cur.phase === 'play' ? playScreen() : doneScreen();
+  $('app').innerHTML = scr[0];
+  $('app').className = scr[2];
+  document.documentElement.className = scr[1];
+  document.querySelector('meta[name=theme-color]').content = scr[1] === 't-bid' ? '#123c73' : scr[1] === 't-won' ? '#f5b82e' : '#7a1626';
+  const id = view + (G && view === 'main' ? (G.fix ? 'f' + G.fix.phase : G.cur.phase) + G.rounds.length : '');
+  const was = shown;
+  if (id !== shown) { shown = id; window.scrollTo(0, 0); armed = Date.now() + 450; $('live').textContent = $('app').querySelector('h1').textContent; }
+  const row = $('app').querySelector('.row.sel'), dock = $('app').querySelector('.dock');
+  if (row && dock && getComputedStyle(dock).bottom === '0px') {   // keep the player being asked about in sight
+    const hid = row.getBoundingClientRect().bottom + 12 - dock.getBoundingClientRect().top;
+    if (hid > 0) window.scrollBy(0, hid);
+  }
+  if (key && id === was) { const el = $('app').querySelector(key); if (el) el.focus({ preventScroll: true }); }
+}
+
+/* ---------- actions ---------- */
+function startGame(players, seq, first, rules) {
+  archive();
+  S.G = { players: players, seq: seq, first: first, rules: Object.assign({}, rules), rounds: [], cur: null, fix: null };
+  newRound();
+}
+function pick(n) {
+  const a = active(), d = a.d, vals = d.phase === 'bid' ? d.bids : d.tricks, ord = order(a.r), at = ord.indexOf(d.sel);
+  vals[d.sel] = n;
+  // next player still blank, starting after this one
+  const next = ord.slice(at + 1).concat(ord.slice(0, at)).find(function (i) { return vals[i] === null; });
+  d.sel = next === undefined ? null : next;
+  armed = Date.now() + 300;
+  const q = $('live'); setTimeout(function () { const h = $('app').querySelector('.dock h2,.dock .msg'); if (h) q.textContent = h.textContent; }, 50);
+}
+const act = {
+  open: function (v) { openView(v); },
+  close: function () { closeView(); },
+  sel: function (v) { active().d.sel = Number(v); },
+  num: function (v) { pick(Number(v)); },
+  bidsdone: function () {
+    const a = active(); a.d.phase = a.fix ? 'tricks' : 'play'; a.d.sel = null;
+  },
+  rebid: function () { S.G.cur.phase = 'bid'; S.G.cur.sel = null; },
+  handover: function () { S.G.cur.phase = 'tricks'; S.G.cur.sel = firstBlank(S.G.cur.tricks); },
+  notyet: function () { S.G.cur.phase = 'play'; },
+  score: function () {
+    const a = active(), rec = { bids: a.d.bids.slice(), tricks: a.d.tricks.slice() };
+    if (a.fix) { S.G.rounds[a.r] = rec; S.G.fix = null; }
+    else { S.G.rounds.push(rec); S.G.cur = { phase: 'done' }; }
+  },
+  next: function () { newRound(); },
+  fix: function (v) {
+    const r = Number(v), rd = S.G.rounds[r];
+    S.G.fix = { r: r, bids: rd.bids.slice(), tricks: rd.tricks.slice(), phase: 'bid', sel: null };
+    closeView();
+  },
+  fixcancel: function () { S.G.fix = null; },
+  again: function () { const g = S.G; startGame(g.players, g.seq, g.first, g.rules); },
+  start: function () {
+    const d = S.draft;
+    startGame(range(d.n).map(function (i) { return (d.names[i] || '').trim() || 'Player ' + (i + 1); }), sequence(d), d.first < d.n ? d.first : 0, d.rules);
+    closeView();
+  },
+  reopen: function (v) { const g = S.past.splice(Number(v), 1)[0]; archive(); S.G = g; closeView(); },
+  step: function (v) {
+    const k = v.split(':')[0], by = Number(v.split(':')[1]), d = S.draft;
+    if (k === 'n') { d.n += by; if (d.first >= d.n) d.first = 0; }
+    else if (k === 'start') d.start = Math.min(d.start, maxCards(d.n)) + by;
+    else rules()[k] += by;
+  },
+  share: function () { share(); },
+  stay: function () { $('leave').close(); },
+  leave: function () { leaving = true; $('leave').close(); history.back(); setTimeout(function () { leaving = false; }, 1500); }
+};
+function firstBlank(vals) { const i = order(S.G.rounds.length).find(function (k) { return vals[k] === null; }); return i === undefined ? null : i; }
+function rules() { return view === 'setup' ? S.draft.rules : S.G.rules; }
+
+document.addEventListener('click', function (e) {
+  const b = e.target.closest('[data-a]');
+  if (!b || b.disabled) return;
+  if (Date.now() < armed) return;
+  const a = b.dataset.a;
+  if (a !== 'leave' && a !== 'stay') guard();
+  act[a](b.dataset.v);
+  if (a !== 'share' && a !== 'leave') { save(); render(); }
+});
+document.addEventListener('input', function (e) {
+  const t = e.target;
+  if (t.dataset.n === undefined) return;
+  S.draft.names[t.dataset.n] = t.value;
+  document.querySelector('[data-d=first]').innerHTML = dealerOptions();
+  save();
+});
+document.addEventListener('keydown', function (e) {
+  if (e.key !== 'Enter' || e.target.dataset.n === undefined) return;
+  const nx = document.querySelector('[data-n="' + (Number(e.target.dataset.n) + 1) + '"]');
+  if (nx) nx.focus(); else e.target.blur();
+});
+document.addEventListener('change', function (e) {
+  const t = e.target, v = t.type === 'checkbox' ? t.checked : t.value;
+  if (t.dataset.r) rules()[t.dataset.r] = v;
+  else if (t.dataset.d === 'first') S.draft.first = Number(v);
+  else if (t.dataset.d) S.draft[t.dataset.d] = v;
+  else return;
+  save(); render();
+});
+document.addEventListener('toggle', function (e) { if (e.target.tagName === 'DETAILS') setupScreen.open = e.target.open; }, true);
+
+/* ---------- back button ----------
+   Back closes an open page first. During a game it then asks once before leaving. */
+let leaving = false;
+function guard() { if (S.G && !(history.state && history.state.g)) history.pushState({ g: 1 }, ''); }
+function openView(v) {
+  view = v;
+  if (!(history.state && history.state.o)) history.pushState({ g: 1, o: 1 }, '');
+}
+function closeView() {
+  // from the rules or past games page, Back returns to the game
+  view = 'main';
+  if (history.state && history.state.o) history.back();
+}
+window.addEventListener('popstate', function (e) {
+  if (leaving) return;
+  if (view !== 'main' && S.G) { view = 'main'; render(); return; }
+  if (!S.G) { view = 'setup'; render(); return; }
+  if (!(e.state && e.state.g)) $('leave').showModal();
+});
+$('leave').addEventListener('close', function () { if (!leaving) guard(); });
+window.addEventListener('pageshow', function (e) { leaving = false; if (e.persisted) refresh(); });
+
+// the same score pad open in two tabs: always show the latest
+function refresh() { if (document.activeElement && document.activeElement.dataset.n !== undefined) return; load(); render(); }
+window.addEventListener('storage', function (e) { if (e.key === KEY) refresh(); });
 
 /* ---------- share ---------- */
-$('shareBtn').addEventListener('click', async function () {
-  const url = 'https://johngpuma.github.io/oh-hell/';
-  const btn = $('shareBtn');
+async function share() {
   if (navigator.share) {
-    try { await navigator.share({ title: 'Oh Hell Scorekeeper', url: url }); return; }
+    try { await navigator.share({ title: 'Oh Hell Scorekeeper', url: URL_ }); return; }
     catch (e) { if (e.name === 'AbortError') return; }
   }
-  try { await navigator.clipboard.writeText(url); btn.textContent = 'Link copied'; }
-  catch (e) { window.prompt('Copy this link', url); return; }
-  setTimeout(function () { btn.textContent = 'Share this score pad'; }, 2500);
-});
-
-if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(function () {});
-
-/* ---------- boot ---------- */
-load();
-if (G && G.players && G.seq) { showGame(); } else { G = null; showSetup(); }
+  const b = document.querySelector('[data-a=share]');
+  try { await navigator.clipboard.writeText(URL_); b.textContent = 'Link copied'; }
+  catch (e) { window.prompt('Copy this link', URL_); return; }
+  setTimeout(function () { b.textContent = 'Share this score pad'; }, 2500);
 }
+
+/* ---------- start ---------- */
+// follow the iPhone text-size setting, within what the layout can hold
+(function () {
+  const p = document.createElement('p');
+  p.style.cssText = 'position:absolute;visibility:hidden;font:-apple-system-body';
+  document.body.appendChild(p);
+  const px = parseFloat(getComputedStyle(p).fontSize) || 17;
+  p.remove();
+  document.documentElement.style.fontSize = Math.min(23, Math.max(17, px)) + 'px';
+})();
+if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(function () {});
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(function () {});
+if (history.state && history.state.o) history.replaceState({ g: 1 }, '');
+load();
+render();
+armed = 0;
+})();
 </script>
 </body>
 </html>

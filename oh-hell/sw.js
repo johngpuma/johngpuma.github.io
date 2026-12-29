@@ -1,5 +1,5 @@
 // Newest page when online, last saved copy when offline.
-const CACHE = 'oh-hell-v1';
+const CACHE = 'oh-hell-v2';
 
 self.addEventListener('install', function (e) {
   self.skipWaiting();
