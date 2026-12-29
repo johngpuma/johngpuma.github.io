@@ -1,10 +1,10 @@
 // Newest page when online, last saved copy when offline.
-const CACHE = 'oh-hell-v2';
+const CACHE = 'oh-hell-v3';
 
 self.addEventListener('install', function (e) {
   self.skipWaiting();
   e.waitUntil(caches.open(CACHE).then(function (c) {
-    return c.addAll(['./', 'manifest.webmanifest', 'icon-192.png']);
+    return c.addAll(['./', 'quick/', 'manifest.webmanifest', 'icon-192.png']);
   }));
 });
 

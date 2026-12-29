@@ -22,7 +22,7 @@
 <style>
 /* Blue screen = bids. Gold screen = tricks won. Burgundy = everything else.
    Always dark text on light panels. Anything with a raised edge can be tapped; nothing else has one. */
-:root{color-scheme:light;--ink:#17110f;--soft:#4d423f;--panel:#fff;--tile:#f1ecea;--line:#8d7f7b;--bad:#9b0019;--good:#0f5132;
+:root{color-scheme:light;--ink:#17110f;--soft:#4d423f;--panel:#fff;--tile:#f1ecea;--line:#8d7f7b;--bad:#9b0019;--good:#0f5132;--btn:#fff;--off:#fff;--offink:#6b5f5c;--lock:#e9e4e2;
 --bg:#7a1626;--on:#fff;--act:#7a1626;--act2:#4c0b16;--tint:#f8e7ea}
 .t-bid{--bg:#123c73;--on:#fff;--act:#123c73;--act2:#08213f;--tint:#dfeafa}
 .t-won{--bg:#f5b82e;--on:#17110f;--act:#5a3500;--act2:#321d00;--tint:#fdeebf}
@@ -48,14 +48,16 @@ h2{font-size:1.3rem;line-height:1.2;font-weight:700}
 .bar{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px;color:var(--on);font-weight:600}
 .bar>div{display:flex;gap:8px}
 /* buttons */
-button{font-family:inherit;font-weight:700;font-size:1.1rem;line-height:1.15;color:var(--ink);background:#fff;border:2px solid var(--line);border-bottom-width:5px;border-radius:12px;min-height:52px;padding:6px 14px;cursor:pointer;-webkit-tap-highlight-color:transparent}
+button{font-family:inherit;font-weight:700;font-size:1.1rem;line-height:1.15;color:var(--ink);background:var(--btn);border:2px solid var(--line);border-bottom-width:5px;border-radius:12px;min-height:52px;padding:6px 14px;cursor:pointer;-webkit-tap-highlight-color:transparent}
 button:active{border-bottom-width:2px;transform:translateY(3px)}
 button.go{background:var(--act);color:#fff;border-color:var(--act2);width:100%;min-height:64px;font-size:1.25rem}
+button.plain{background:var(--btn);color:var(--ink);border-color:var(--line)}
+button.blue{background:#123c73;border-color:#fff}
 button.go small{display:block;font-size:1rem;font-weight:600;margin-top:2px}
 button.wide{width:100%}
 button.del{color:var(--bad);border-color:var(--bad)}
 button.top{min-height:46px;font-size:1rem;padding:4px 14px}
-button:disabled{cursor:not-allowed;border-bottom-width:2px;border-style:dashed;background:#fff;color:#6b5f5c;transform:none}
+button:disabled{cursor:not-allowed;border-bottom-width:2px;border-style:dashed;background:var(--off);color:var(--offink);transform:none}
 :focus-visible{outline:4px solid #0a64d8;outline-offset:2px;box-shadow:0 0 0 2px #fff}
 /* players */
 .rows{display:grid;gap:7px}
@@ -69,7 +71,7 @@ button:disabled{cursor:not-allowed;border-bottom-width:2px;border-style:dashed;b
 .row .nm{flex:1}.row .was{flex:none;font-size:1.1rem;font-weight:600;color:var(--soft)}
 .two .row{padding-left:9px;font-size:1.05rem}
 /* number pad */
-.dock{position:sticky;bottom:0;margin:10px -12px -12px;padding:12px 12px max(12px,env(safe-area-inset-bottom));background:#fff;border-radius:16px 16px 0 0;box-shadow:0 -4px 14px rgba(0,0,0,.28)}
+.dock{position:sticky;bottom:0;margin:10px -12px -12px;padding:12px 12px max(12px,env(safe-area-inset-bottom));background:var(--panel);border-radius:16px 16px 0 0;box-shadow:0 -4px 14px rgba(0,0,0,.28)}
 .dock h2{margin-bottom:8px;overflow-wrap:anywhere}
 .pad{display:grid;grid-template-columns:repeat(4,1fr);gap:9px}
 .pad.m{grid-template-columns:repeat(5,1fr)}.pad.l{grid-template-columns:repeat(6,1fr);gap:7px}
@@ -77,7 +79,7 @@ button:disabled{cursor:not-allowed;border-bottom-width:2px;border-style:dashed;b
 .pad.m button{min-height:56px}.pad.l button{min-height:50px;font-size:1.4rem}
 .pad small{display:block;font-size:.95rem;font-weight:700;line-height:1}
 .pad .cur{background:var(--tint);border-color:var(--act)}
-.pad .no{background:#e9e4e2}
+.pad .no{background:var(--lock)}
 .pad .no s{text-decoration-thickness:3px}
 .msg{font-weight:600;margin-bottom:10px}
 .msg.bad{color:var(--bad)}
@@ -92,20 +94,20 @@ table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
 th,td{padding:7px 5px;border-bottom:2px solid var(--tile);text-align:center;white-space:nowrap}
 th{max-width:7.5em;overflow:hidden;text-overflow:ellipsis}
 td b{display:block;font-size:1.35rem;line-height:1.15}
-th:first-child,td:first-child{position:sticky;left:0;background:#fff;text-align:left;padding-left:0}
+th:first-child,td:first-child{position:sticky;left:0;background:var(--panel);text-align:left;padding-left:0}
 /* setup */
 .field{display:flex;justify-content:space-between;align-items:center;gap:12px;font-weight:600;font-size:1.1rem}
 .step{flex:none;display:flex;align-items:center;gap:8px}
 .step button{width:58px;font-size:1.7rem;padding:0}
 .step output{font-size:1.7rem;font-weight:800;min-width:2ch;text-align:center;font-variant-numeric:tabular-nums}
-input[type=text],select{font-family:inherit;font-weight:600;font-size:1.15rem;line-height:1.2;width:100%;min-height:54px;padding:8px 12px;border:2px solid var(--line);border-radius:10px;background:#fff;color:var(--ink)}
-input::placeholder{color:#6b5f5c;opacity:1}
+input[type=text],select{font-family:inherit;font-weight:600;font-size:1.15rem;line-height:1.2;width:100%;min-height:54px;padding:8px 12px;border:2px solid var(--line);border-radius:10px;background:var(--btn);color:var(--ink)}
+input::placeholder{color:var(--offink);opacity:1}
 .nmrow{display:grid;grid-template-columns:1.6em 1fr;align-items:center;font-weight:700;font-size:1.15rem}
 .check{display:flex;gap:12px;align-items:center;min-height:52px;font-weight:600;font-size:1.05rem}
 .check input{width:30px;height:30px;flex:none;accent-color:var(--act)}
 footer{margin-top:16px}
 footer a{color:var(--on);display:flex;align-items:center;justify-content:center;min-height:48px;font-weight:600}
-dialog{border:0;border-radius:16px;padding:20px;width:min(420px,calc(100vw - 32px));color:var(--ink)}
+dialog{border:0;border-radius:16px;padding:20px;width:min(420px,calc(100vw - 32px));color:var(--ink);background:var(--panel)}
 dialog::backdrop{background:rgba(0,0,0,.65)}
 #warn{background:#fff;color:var(--bad);font-weight:700;padding:12px;border-radius:10px;margin-bottom:8px}
 [hidden]{display:none!important}
@@ -118,6 +120,49 @@ dialog::backdrop{background:rgba(0,0,0,.65)}
 @media(orientation:landscape) and (min-width:560px){
 #app.entry{max-width:1000px}.entry .split{flex:none;display:grid;grid-template-columns:1fr 1fr;gap:12px;align-items:start}
 .entry .dock{position:sticky;top:8px;bottom:auto;margin:10px 0 0;border-radius:14px;box-shadow:none}}
+
+/* ---------- quick version: one screen, one steady set of colours ---------- */
+.t-quick{--ink:#18100f;--soft:#6d5e5c;--line:#d9cdca;--act:#b80f2a;--act2:#b80f2a;--tint:#fbe9ec;--bg2:#8e1d30;--lock:transparent;--off:transparent;--offink:#b3a5a2}
+.t-quick,.t-quick body{background:var(--bg)}
+.t-quick body{background-image:repeating-linear-gradient(45deg,var(--bg2) 0 2px,transparent 2px 14px),repeating-linear-gradient(-45deg,var(--bg2) 0 2px,transparent 2px 14px);font-family:Barlow,system-ui,sans-serif}
+.t-quick h1,.t-quick .pad button,.t-quick .big{font-family:"Barlow Condensed",system-ui,sans-serif;letter-spacing:0}
+.t-quick #app{max-width:560px}
+.t-quick button{font-weight:600;border-width:1px;border-radius:10px;min-height:44px;font-size:1.05rem}
+.t-quick button:active{transform:scale(.97);border-bottom-width:1px}
+.t-quick button:disabled{border-width:1px;transform:none}
+.t-quick button.go{min-height:50px;font-size:1.1rem}
+.t-quick button.blue{background:var(--act);border-color:var(--act)}
+.t-quick .panel button.blue,.t-quick .stack>button.blue{border-color:rgba(255,255,255,.35)}
+.t-quick button.top{min-height:44px}
+.t-quick .bar button{background:transparent;color:var(--on);border-color:rgba(255,255,255,.45)}
+.t-quick .bar{margin-bottom:6px}
+.t-quick .bar .logo{font:700 1.5rem/1 "Barlow Condensed",system-ui,sans-serif}
+.t-quick .step button{width:48px}
+.t-quick input[type=text],.t-quick select{min-height:46px;border-width:1px}
+.t-quick .pips{color:var(--act);margin:8px 0 6px}.t-quick .pips i{background:var(--line);opacity:1;max-width:26px}
+.t-quick .pips .past{background:var(--soft)}.t-quick .pips .now{background:var(--act);height:6px}
+.t-quick #app:not(.entry) .pips{display:none}
+.qtop{display:flex;justify-content:space-between;align-items:flex-end;gap:12px}
+.qtop h1{color:var(--ink);font-size:2.9rem;line-height:.95}.qtop h1 span{font-size:.5em;color:var(--soft);font-weight:600;margin-left:5px}
+.qtop p{color:var(--soft)}.qtop div:last-child{text-align:right;font-weight:600;overflow-wrap:anywhere}.qtop div:last-child p{font-weight:400}
+.q{display:grid;grid-template-columns:minmax(0,1fr) 54px 54px 58px;gap:5px;align-items:center;font-variant-numeric:tabular-nums}
+.q .hd{font-size:.9rem;color:var(--soft);text-align:center;line-height:1.2}.q .hd.on{color:var(--act);font-weight:700}
+.q .who{font-weight:600;font-size:1.1rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.t-quick .q button{padding:0;min-height:44px;font-size:1.25rem;font-weight:700}
+.t-quick .q button.none{color:var(--soft);font-weight:400}
+.t-quick .q button.sel{display:block;text-align:center;background:var(--tint);border-color:var(--act);box-shadow:0 0 0 1px var(--act);color:var(--act)}
+.t-quick .q button:disabled{border-style:solid;opacity:.45}
+.q .tot{text-align:right;font:700 1.55rem/1 "Barlow Condensed",system-ui,sans-serif}.q .tot.lead{color:var(--act)}
+.q .tot small{display:block;font:500 .85rem/1.1 Barlow,system-ui,sans-serif;color:var(--soft)}
+.t-quick .dock h2{display:inline-block;font-size:1.2rem;margin:0 10px 0 0}
+.t-quick .dock .msg{font-weight:500;color:var(--soft);margin:0 0 10px}.t-quick .dock h2+.msg{display:inline}.t-quick .dock .msg.bad{color:var(--bad)}
+.t-quick .pad{gap:7px;margin-top:8px}.t-quick .pad.few{grid-template-columns:repeat(auto-fit,minmax(44px,1fr))}
+.t-quick .pad button,.t-quick .pad.m button,.t-quick .pad.l button{min-height:48px;font-size:1.55rem}
+.t-quick .pad small{font:600 .8rem/1 Barlow,system-ui,sans-serif;color:var(--act)}
+@media(orientation:landscape) and (min-width:560px){.t-quick #app.entry{max-width:860px}}
+@media(max-height:620px){.t-quick .q button{min-height:40px}.t-quick .panel{padding:10px 12px}}
+@media(prefers-color-scheme:dark){.t-quick{color-scheme:dark;--ink:#f3ece9;--soft:#b5a6a7;--panel:#1b1416;--tile:#33272a;--line:#4b3b3e;--bad:#ff8b98;--btn:#261c1e;--bg:#2a0a10;--bg2:#3a0f18;--act:#d4213f;--act2:#d4213f;--tint:#45151e;--offink:#6e5f61}
+.t-quick .q .hd.on,.t-quick .q .tot.lead,.t-quick .q button.sel,.t-quick .pad small,.t-quick button.del{color:#ff8b98}}
 </style>
 </head>
 <body>
@@ -144,12 +189,14 @@ dialog::backdrop{background:rgba(0,0,0,.65)}
 (function () {
 'use strict';
 const KEY = 'oh-hell-v3';
+const LOOK = 'oh-hell-look';
 const URL_ = 'https://johngpuma.github.io/oh-hell/';
 const RULES = { base: 5, per: 1, miss: 'took', hook: true, skip1: true };
 const MISS = { took: 'Score 1 for each trick won', zero: 'Score 0', diff: 'Lose 1 for each trick off', base: 'Lose the bonus' };
 
 // S.G is the game being played, S.past holds every earlier one. Nothing is ever deleted by a single tap.
 let S = { draft: { names: ['', '', '', ''], n: 4, start: 7, up: true, first: 0, rules: Object.assign({}, RULES) }, G: null, past: [] };
+let look = 'easy';       // easy | quick, remembered on this phone
 let view = 'main';      // main | setup | sheet | menu | rules | past
 let armed = 0;          // taps before this moment are ignored (shaky or double taps)
 
@@ -176,6 +223,19 @@ function archive() {
   if (S.G && S.G.rounds.length) { S.G.when = Date.now(); S.past.unshift(S.G); S.past.length = Math.min(S.past.length, 30); }
   S.G = null;
 }
+
+function applyLook() {
+  const quick = look === 'quick';
+  if (quick && !$('fonts')) {
+    const l = document.createElement('link');
+    l.id = 'fonts'; l.rel = 'stylesheet'; l.crossOrigin = 'anonymous';
+    l.href = 'https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600;700&display=swap';
+    document.head.appendChild(l);
+  }
+  // follow the iPhone text-size setting, within what the layout can hold
+  document.documentElement.style.fontSize = (quick ? Math.min(20, Math.max(16, phoneText - 1)) : Math.min(23, Math.max(17, phoneText))) + 'px';
+}
+let phoneText = 17;
 
 /* ---------- game rules ---------- */
 function maxCards(n) { return Math.floor(52 / n); }
@@ -225,9 +285,53 @@ function head(title, step, r) {
 }
 function dealt(r) { return s_(S.G.seq[r], 'card') + ' each · ' + esc(S.G.players[dealer(r)]) + ' deals'; }
 
+// the panel at the bottom: a question with a number pad, or what to do next
+function dock(a) {
+  const G = S.G, d = a.d, bid = d.phase === 'bid', cards = G.seq[a.r], dl = dealer(a.r), quick = look === 'quick', spot = quick ? 'number' : 'name';
+  const vals = bid ? d.bids : d.tricks, tot = sum(vals);
+  let h = '<div class="dock">';
+  if (d.sel !== null) {
+    const i = d.sel, nm = esc(G.players[i]);
+    const others = vals.every(function (v, k) { return k === i || v !== null; });
+    const left = cards - (tot - (vals[i] || 0));
+    const last = !bid && others && vals[i] === null;       // the last player gets exactly what is left
+    const locked = function (n) { return bid ? n === no : n > left || (last && n !== left); };
+    const no = bid && i === dl && others && hooked(cards) && left >= 0 ? left : -1;
+    h += '<h2>' + (quick ? nm + (bid ? ' bids' : ' won') : bid ? 'How many will ' + nm + ' bid?' : 'How many tricks did ' + nm + ' win?') + '</h2>';
+    if (bid && quick && no < 0 && tot) h += '<p class="msg">' + tot + ' bid so far</p>';
+    if (no >= 0) h += '<p class="msg">The dealer can\'t bid ' + no + '. Bids can\'t add up to ' + cards + '.</p>';
+    if (!bid) {
+      const taken = cards - left;
+      if (last) h += '<p class="msg">' + (left ? 'Only ' + left + ' left' : 'No tricks left') + ', so ' + nm + ' won ' + left + '. Not right? Tap a ' + spot + ' above to fix it.</p>';
+      else if (vals[i] !== null) h += '<p class="msg">' + (left < cards ? nm + ' can have up to ' + left + '. For more, first lower someone else.' : 'Pick the right number.') + '</p>';
+      else if (taken) h += '<p class="msg">' + left + ' of ' + s_(cards, 'trick') + ' left.</p>';
+    }
+    h += '<div class="pad' + (quick && cards < 7 ? ' few' : cards > 13 ? ' l' : cards > 7 ? ' m' : '') + '">' + range(cards + 1).map(function (n) {
+      const own = !bid && n === d.bids[i];
+      return '<button type="button" data-a="num" data-v="' + n + '"' + (locked(n) ? ' disabled class="no" aria-label="' + n + ', not allowed"><s>' + n + '</s>' :
+        (vals[i] === n ? ' class="cur"' : '') + '>' + n + (own ? '<small>made it</small>' : '')) + '</button>';
+    }).join('') + '</div>';
+  } else if (d.phase === 'play') {
+    const over_ = sum(d.bids) - cards;
+    h += '<p class="msg">' + sum(d.bids) + ' bid for ' + cards + ': ' + (over_ > 0 ? 'overbid by ' + over_ : over_ < 0 ? 'underbid by ' + -over_ : 'exactly even') + '. Play the hand.</p>' +
+      '<button type="button" class="go" data-a="handover">Enter tricks won</button>';
+  } else if (bid) {
+    const diff = tot - cards, stop = hooked(cards) && diff === 0;
+    h += stop ? '<p class="msg bad">Bids add up to exactly ' + cards + ', which isn\'t allowed. ' + esc(G.players[dl]) + ' (dealer) must change. Tap their ' + (quick ? 'bid' : 'name') + ' above.</p>'
+      : '<p class="msg">' + s_(tot, 'trick') + ' bid, ' + cards + ' to win: ' + (diff > 0 ? 'overbid by ' + diff : diff < 0 ? 'underbid by ' + -diff : 'exactly even') + '. To change a bid, tap the ' + spot + '.</p>';
+    if (!stop) h += '<button type="button" class="go" data-a="bidsdone">' + (a.fix ? 'Next: check tricks won' : 'Bids are done. Play the hand') + '</button>';
+  } else {
+    const ok = tot === cards;
+    h += ok ? '<p class="msg">All ' + s_(cards, 'trick') + ' counted. To change one, tap the ' + spot + '.</p>'
+      : '<p class="msg bad">' + s_(cards - tot, 'trick') + ' still missing. ' + (quick ? 'Tap the Won box of whoever' : 'Tap the name of whoever') + ' won ' + (cards - tot === 1 ? 'it' : 'them') + '.</p>';
+    if (ok) h += '<button type="button" class="go" data-a="score">' + (a.fix ? 'Save the fix' : quick ? 'Score round ' + (a.r + 1) : 'Add up the scores') + '</button>';
+  }
+  return h + '</div>';
+}
+
 function entryScreen() {
   const G = S.G, a = active(), d = a.d, bid = d.phase === 'bid', cards = G.seq[a.r], ord = order(a.r), dl = dealer(a.r);
-  const vals = bid ? d.bids : d.tricks, tot = sum(vals), full = vals.every(function (v) { return v !== null; });
+  const vals = bid ? d.bids : d.tricks;
   let h = a.fix
     ? '<div class="bar"><span>Fixing round ' + (a.r + 1) + '</span><div><button type="button" class="top" data-a="fixcancel">Cancel</button></div></div>'
     : bar('Round ' + (a.r + 1) + ' of ' + G.seq.length);
@@ -239,40 +343,55 @@ function entryScreen() {
       (!bid && ord.length <= 5 ? '<span class="was">bid ' + d.bids[i] + '</span>' : '') +
       (v === null ? '<span class="val empty"><span class="vh">not entered</span></span>' : '<span class="val">' + v + '</span>') + '</button>';
   }).join('') + '</div>' + (!bid && !a.fix && vals.every(function (v) { return v === null; }) ?
-    '<button type="button" class="wide top" style="margin-top:12px" data-a="notyet">Go back, still playing</button>' : '') + '</div><div class="dock">';
+    '<button type="button" class="wide top" style="margin-top:12px" data-a="notyet">Go back, still playing</button>' : '') + '</div>';
 
-  if (d.sel !== null) {
-    const i = d.sel, nm = esc(G.players[i]);
-    const others = vals.every(function (v, k) { return k === i || v !== null; });
-    const left = cards - (tot - (vals[i] || 0));
-    const last = !bid && others && vals[i] === null;       // the last player gets exactly what is left
-    const locked = function (n) { return bid ? n === no : n > left || (last && n !== left); };
-    const no = bid && i === dl && others && hooked(cards) && left >= 0 ? left : -1;
-    h += '<h2>' + (bid ? 'How many will ' + nm + ' bid?' : 'How many tricks did ' + nm + ' win?') + '</h2>';
-    if (no >= 0) h += '<p class="msg">The dealer can\'t bid ' + no + '. Bids can\'t add up to ' + cards + '.</p>';
-    if (!bid) {
-      const taken = cards - left;
-      if (last) h += '<p class="msg">' + (left ? 'Only ' + left + ' left' : 'No tricks left') + ', so ' + nm + ' won ' + left + '. Not right? Tap a name above to fix it.</p>';
-      else if (vals[i] !== null) h += '<p class="msg">' + (left < cards ? nm + ' can have up to ' + left + '. For more, first lower someone else.' : 'Pick the right number.') + '</p>';
-      else if (taken) h += '<p class="msg">' + left + ' of ' + s_(cards, 'trick') + ' left.</p>';
-    }
-    h += '<div class="pad' + (cards > 13 ? ' l' : cards > 7 ? ' m' : '') + '">' + range(cards + 1).map(function (n) {
-      const own = !bid && n === d.bids[i];
-      return '<button type="button" data-a="num" data-v="' + n + '"' + (locked(n) ? ' disabled class="no" aria-label="' + n + ', not allowed"><s>' + n + '</s>' :
-        (vals[i] === n ? ' class="cur"' : '') + '>' + n + (own ? '<small>made it</small>' : '')) + '</button>';
-    }).join('') + '</div>';
-  } else if (bid) {
-    const diff = tot - cards, stop = hooked(cards) && diff === 0;
-    h += stop ? '<p class="msg bad">Bids add up to exactly ' + cards + ', which isn\'t allowed. ' + esc(G.players[dl]) + ' (dealer) must change. Tap their name above.</p>'
-      : '<p class="msg">' + s_(tot, 'trick') + ' bid, ' + cards + ' to win: ' + (diff > 0 ? 'overbid by ' + diff : diff < 0 ? 'underbid by ' + -diff : 'exactly even') + '. To change a bid, tap the name.</p>';
-    if (!stop) h += '<button type="button" class="go" data-a="bidsdone">' + (a.fix ? 'Next: check tricks won' : 'Bids are done. Play the hand') + '</button>';
-  } else {
-    const ok = tot === cards;
-    h += ok ? '<p class="msg">All ' + s_(cards, 'trick') + ' counted. To change one, tap the name.</p>'
-      : '<p class="msg bad">' + s_(cards - tot, 'trick') + ' still missing. Tap the name of whoever won ' + (cards - tot === 1 ? 'it' : 'them') + '.</p>';
-    if (ok) h += '<button type="button" class="go" data-a="score">' + (a.fix ? 'Save the fix' : 'Add up the scores') + '</button>';
+  h += dock(a);
+  return [h + '</div>', bid ? 't-bid' : 't-won', 'entry'];
+}
+
+// quick version: bids, tricks and totals for everyone on one screen
+function quickScreen() {
+  const G = S.G, a = active(), d = a.d, r = a.r, cards = G.seq[r], dl = dealer(r), bid = d.phase === 'bid', won = d.phase === 'tricks';
+  const t = totals(), best = Math.max.apply(null, t), last = G.rounds[G.rounds.length - 1], fresh = !a.fix && d.bids.every(function (v) { return v === null; });
+  const ready = legalBids(a), pm = function (n) { return (n < 0 ? '−' : '+') + Math.abs(n); };
+  const cell = function (k, i, v, on, what) {
+    const sel = on && d.sel === i;
+    return '<button type="button" class="' + (sel ? 'sel row' : '') + (v === null ? ' none' : '') + '" data-a="cell" data-v="' + k + ':' + i + '"' + (k === 'w' && !ready ? ' disabled' : '') +
+      ' aria-label="' + esc(G.players[i]) + ', ' + what + ', ' + (v === null ? 'not entered' : v) + '">' + (v === null ? '–' : v) + '</button>';
+  };
+  return ['<div class="bar">' + (a.fix ? '<span class="logo">Fixing round ' + (r + 1) + '</span><div><button type="button" class="top" data-a="fixcancel">Cancel</button></div>'
+      : '<span class="logo">Oh Hell</span><div><button type="button" class="top" data-a="open" data-v="sheet">Scores</button><button type="button" class="top" data-a="open" data-v="menu">Menu</button></div>') + '</div>' +
+    '<div class="split"><div class="panel"><div class="qtop"><div><p>Round ' + (r + 1) + ' of ' + G.seq.length + '</p><h1>' + cards + '<span>card' + (cards === 1 ? '' : 's') + '</span></h1></div>' +
+    '<div><p>Dealer</p>' + esc(G.players[dl]) + '</div></div>' + pips(r) +
+    '<div class="q"><span></span><span class="hd' + (bid ? ' on' : '') + '">Bid</span><span class="hd' + (won ? ' on' : '') + '">Won</span><span class="hd" style="text-align:right">Total</span>' +
+    G.players.map(function (n, i) {
+      const b = d.bids[i], w = d.tricks[i];
+      const delta = a.fix ? '' : w !== null && b !== null ? pm(points(b, w)) : fresh && last ? pm(points(last.bids[i], last.tricks[i])) : '';
+      return '<span class="who">' + esc(n) + '</span>' + cell('b', i, b, bid, 'bid') + cell('w', i, w, won, 'tricks won') +
+        '<span class="tot' + (G.rounds.length && t[i] === best ? ' lead' : '') + '">' + t[i] + (delta ? '<small>' + delta + '</small>' : '') + '</span>';
+    }).join('') + '</div>' + (fresh && G.rounds.length ? '<button type="button" class="wide" style="margin-top:12px" data-a="fix" data-v="' + (G.rounds.length - 1) + '">Fix round ' + G.rounds.length + '</button>' : '') +
+    '</div>' + dock(a) + '</div>', '', 'entry'];
+}
+function legalBids(a) {
+  const b = a.d.bids, cards = S.G.seq[a.r];
+  return b.every(function (v) { return v !== null; }) && !(hooked(cards) && sum(b) === cards);
+}
+// quick version only: move on by itself whenever there is nothing left to decide
+function settle() {
+  const G = S.G;
+  if (look !== 'quick' || !G) return;
+  if (!G.fix && G.cur.phase === 'done') { if (over()) return; newRound(); }
+  const a = active(), d = a.d, ord = order(a.r), isBlank = function (i) { return d.tricks[i] === null; };
+  if (d.phase === 'bid' && d.sel === null && legalBids(a)) {
+    if (a.fix || d.tricks.some(function (v) { return v !== null; })) { d.phase = 'tricks'; const f = ord.find(isBlank); d.sel = f === undefined ? null : f; }
+    else d.phase = 'play';
   }
-  return [h + '</div></div>', bid ? 't-bid' : 't-won', 'entry'];
+  if (d.phase === 'tricks' && (d.sel === null || isBlank(d.sel))) {
+    const left = G.seq[a.r] - sum(d.tricks), blank = ord.filter(isBlank);
+    if (left === 0) blank.forEach(function (i) { d.tricks[i] = 0; });
+    else if (blank.length === 1 && blank.length < ord.length) d.tricks[blank[0]] = left;
+    if (!ord.some(isBlank)) d.sel = null;
+  }
 }
 
 function playScreen() {
@@ -307,15 +426,15 @@ function doneScreen() {
   if (over()) {
     const rk = ranked(), win = rk.filter(function (x) { return x.t === rk[0].t; }).map(function (x) { return esc(G.players[x.i]); });
     return [bar('Game over') + '<h1>' + win.join(' and ') + (win.length > 1 ? ' tie!' : ' wins!') + '</h1><p class="sub">' + rk[0].t + ' points</p>' +
-      '<div class="panel"><h2>Final scores</h2>' + scoreList(last) + '</div><div class="stack" style="margin-top:14px"><button type="button" class="go" style="background:#fff;color:var(--ink);border-color:var(--line)" data-a="again">Play again<small>Same players</small></button>' + fix + '</div>' + foot(), '', ''];
+      '<div class="panel"><h2>Final scores</h2>' + scoreList(last) + '</div><div class="stack" style="margin-top:14px"><button type="button" class="go plain" data-a="again">Play again<small>Same players</small></button>' + (look === 'quick' ? '<button type="button" class="wide" data-a="sendscores">Send the final scores</button>' : '') + fix + '</div>' + foot(), '', ''];
   }
   return [bar('Round ' + n + ' of ' + G.seq.length) + '<h1>Scores</h1><p class="sub">Round ' + n + ' is finished</p>' + pips(n - 1) + '<div class="panel">' + scoreList(last) + '</div>' +
-    '<div class="stack" style="margin-top:14px"><button type="button" class="go" style="background:#123c73;border-color:#fff" data-a="next">Start round ' + (n + 1) + '<small>' + dealt(n) + '</small></button>' + fix + '</div>', '', ''];
+    '<div class="stack" style="margin-top:14px"><button type="button" class="go blue" data-a="next">Start round ' + (n + 1) + '<small>' + dealt(n) + '</small></button>' + fix + '</div>', '', ''];
 }
 
 function back(label) { return '<div class="bar"><button type="button" class="top" data-a="close">' + label + '</button></div>'; }
 function foot() {
-  return '<footer class="stack"><button type="button" class="wide" data-a="share">Share this score pad</button><a href="https://johngpuma.github.io/">Made by John Pumayalli</a></footer>';
+  return '<footer class="stack">' + (look === 'quick' ? LOOKBTN() : '') + '<button type="button" class="wide" data-a="share">Share this score pad</button><a href="https://johngpuma.github.io/">Made by John Pumayalli</a></footer>';
 }
 
 function sheetScreen() {
@@ -332,13 +451,14 @@ function sheetScreen() {
   return [h, '', ''];
 }
 
+function LOOKBTN() { return '<button type="button" class="wide" data-a="look">' + (look === 'quick' ? 'Easy version (bigger, step by step)' : 'Quick version (all on one screen)') + '</button>'; }
 function menuScreen() {
   const alone = matchMedia('(display-mode: standalone)').matches || navigator.standalone;
   return [back('← Back to the game') + '<h1>Menu</h1><div class="panel stack"><p>Scores save by themselves after every tap.</p>' +
     '<button type="button" class="wide" data-a="open" data-v="rules">Scoring rules</button>' +
     '<button type="button" class="wide" data-a="open" data-v="past">Past games</button>' +
     '<button type="button" class="wide" data-a="open" data-v="setup">New game</button>' +
-    '<button type="button" class="wide" data-a="share">Share this score pad</button></div>' +
+    LOOKBTN() + '<button type="button" class="wide" data-a="share">Share this score pad</button></div>' +
     '<div class="panel"><button type="button" class="wide del" data-a="askdelete">Delete this game</button></div>' +
     (alone ? '' : '<div class="panel"><h2>Put it on your home screen</h2><p>On an iPhone, tap Safari\'s Share button, then Add to Home Screen. Do this between games: the new icon starts with a fresh score pad.</p></div>'), '', ''];
 }
@@ -381,7 +501,7 @@ function setupScreen() {
     '<div class="panel stack"><div class="field"><span>Cards in the first round</span>' + stepper('start', top, 1, mx, 'cards') + '</div>' +
     '<label class="check"><input type="checkbox" data-d="up"' + (d.up ? ' checked' : '') + '>Go down to 1, then back up</label><p class="note">' + s_(seq.length, 'round') + ': ' + seq.join(', ') + '</p>' +
     '<details' + (setupScreen.open ? ' open' : '') + '><summary style="min-height:52px;display:list-item;padding:14px 0;font-weight:700;font-size:1.1rem;cursor:pointer">Scoring rules</summary><div class="stack">' + rulesFields(R) + '</div></details></div>' +
-    '<div style="margin-top:14px"><button type="button" class="go" style="background:#123c73;border-color:#fff" data-a="start">Start the game</button>' +
+    '<div style="margin-top:14px"><button type="button" class="go blue" data-a="start">Start the game</button>' +
     (S.G && S.G.rounds.length ? '<p class="sub" style="margin-top:8px">Your current game will be kept in Past games.</p>' : '') + '</div>' +
     (S.past.length && !S.G ? '<button type="button" class="wide" style="margin-top:12px" data-a="open" data-v="past">Past games</button>' : '') + foot(), '', ''];
 }
@@ -393,14 +513,15 @@ function render() {
   const at = document.activeElement && document.activeElement.dataset && document.activeElement.dataset.a ? document.activeElement.dataset : null;
   const key = at && '[data-a="' + at.a + '"]' + (at.v !== undefined ? '[data-v="' + at.v + '"]' : '');
   const scr = view === 'setup' ? setupScreen() : view === 'sheet' ? sheetScreen() : view === 'menu' ? menuScreen() : view === 'rules' ? rulesScreen() : view === 'past' ? pastScreen()
+    : look === 'quick' && (G.fix || G.cur.phase !== 'done') ? quickScreen()
     : G.fix || G.cur.phase === 'bid' || G.cur.phase === 'tricks' ? entryScreen() : G.cur.phase === 'play' ? playScreen() : doneScreen();
   $('app').innerHTML = scr[0];
   $('app').className = scr[2];
-  document.documentElement.className = scr[1];
-  document.querySelector('meta[name=theme-color]').content = scr[1] === 't-bid' ? '#123c73' : scr[1] === 't-won' ? '#f5b82e' : '#7a1626';
-  const id = view + (G && view === 'main' ? (G.fix ? 'f' + G.fix.phase : G.cur.phase) + G.rounds.length : '');
+  document.documentElement.className = look === 'quick' ? 't-quick' : scr[1];
+  document.querySelector('meta[name=theme-color]').content = look === 'quick' ? (matchMedia('(prefers-color-scheme: dark)').matches ? '#2a0a10' : '#7a1626') : scr[1] === 't-bid' ? '#123c73' : scr[1] === 't-won' ? '#f5b82e' : '#7a1626';
+  const id = view + (G && view === 'main' ? (look === 'quick' && (G.fix || G.cur.phase !== 'done') ? 'q' + !!G.fix : G.fix ? 'f' + G.fix.phase : G.cur.phase) + G.rounds.length : '');
   const was = shown;
-  if (id !== shown) { shown = id; window.scrollTo(0, 0); armed = Date.now() + 450; $('live').textContent = $('app').querySelector('h1').textContent; }
+  if (id !== shown) { shown = id; window.scrollTo(0, 0); armed = Date.now() + (look === 'quick' ? 250 : 450); $('live').textContent = $('app').querySelector('h1').textContent; }
   const row = $('app').querySelector('.row.sel'), dock = $('app').querySelector('.dock');
   if (row && dock && getComputedStyle(dock).bottom === '0px') {   // keep the player being asked about in sight
     const hid = row.getBoundingClientRect().bottom + 12 - dock.getBoundingClientRect().top;
@@ -421,13 +542,25 @@ function pick(n) {
   // next player still blank, starting after this one
   const next = ord.slice(at + 1).concat(ord.slice(0, at)).find(function (i) { return vals[i] === null; });
   d.sel = next === undefined ? null : next;
-  armed = Date.now() + 300;
+  armed = Date.now() + (look === 'quick' ? 160 : 300);
   const q = $('live'); setTimeout(function () { const h = $('app').querySelector('.dock h2,.dock .msg'); if (h) q.textContent = h.textContent; }, 50);
 }
 const act = {
   open: function (v) { openView(v); },
   close: function () { closeView(); },
   sel: function (v) { active().d.sel = Number(v); },
+  cell: function (v) {
+    const d = active().d, i = Number(v.slice(2)), phase = v[0] === 'b' ? 'bid' : 'tricks', vals = phase === 'bid' ? d.bids : d.tricks;
+    d.sel = d.phase === phase && d.sel === i && vals[i] !== null ? null : i;
+    d.phase = phase;
+  },
+  look: function () {
+    look = look === 'quick' ? 'easy' : 'quick';
+    try { localStorage.setItem(LOOK, look); } catch (e) {}
+    applyLook(); shown = '';
+    if (S.G) closeView();
+  },
+  sendscores: function () { sendScores(); },
   num: function (v) { pick(Number(v)); },
   bidsdone: function () {
     const a = active(); a.d.phase = a.fix ? 'tricks' : 'play'; a.d.sel = null;
@@ -482,7 +615,7 @@ document.addEventListener('click', function (e) {
   const a = b.dataset.a;
   if (a !== 'leave' && a !== 'stay') guard();
   act[a](b.dataset.v);
-  if (a !== 'share' && a !== 'leave') { save(); render(); }
+  if (a !== 'share' && a !== 'sendscores' && a !== 'leave') { settle(); save(); render(); }
 });
 document.addEventListener('input', function (e) {
   const t = e.target;
@@ -529,35 +662,47 @@ $('leave').addEventListener('close', function () { if (!leaving) guard(); });
 window.addEventListener('pageshow', function (e) { leaving = false; if (e.persisted) refresh(); });
 
 // the same score pad open in two tabs: always show the latest
-function refresh() { if (document.activeElement && document.activeElement.dataset.n !== undefined) return; load(); render(); }
+function refresh() { if (document.activeElement && document.activeElement.dataset.n !== undefined) return; load(); settle(); render(); }
 window.addEventListener('storage', function (e) { if (e.key === KEY) refresh(); });
 
 /* ---------- share ---------- */
+function link() { return URL_ + (look === 'quick' ? 'quick/' : ''); }
+async function sendScores() {
+  const G = S.G, rk = ranked(), b = document.querySelector('[data-a=sendscores]');
+  const text = 'Oh Hell final scores\n' + rk.map(function (x) {
+    return (rk.findIndex(function (y) { return y.t === x.t; }) + 1) + '. ' + G.players[x.i] + ' ' + x.t; }).join('\n') + '\n' + link();
+  if (navigator.share) {
+    try { await navigator.share({ text: text }); return; } catch (e) { if (e.name === 'AbortError') return; }
+  }
+  try { await navigator.clipboard.writeText(text); b.textContent = 'Scores copied'; }
+  catch (e) { window.prompt('Copy the scores', text); }
+}
 async function share() {
   if (navigator.share) {
-    try { await navigator.share({ title: 'Oh Hell Scorekeeper', url: URL_ }); return; }
+    try { await navigator.share({ title: 'Oh Hell Scorekeeper', url: link() }); return; }
     catch (e) { if (e.name === 'AbortError') return; }
   }
   const b = document.querySelector('[data-a=share]');
-  try { await navigator.clipboard.writeText(URL_); b.textContent = 'Link copied'; }
-  catch (e) { window.prompt('Copy this link', URL_); return; }
+  try { await navigator.clipboard.writeText(link()); b.textContent = 'Link copied'; }
+  catch (e) { window.prompt('Copy this link', link()); return; }
   setTimeout(function () { b.textContent = 'Share this score pad'; }, 2500);
 }
 
 /* ---------- start ---------- */
-// follow the iPhone text-size setting, within what the layout can hold
 (function () {
   const p = document.createElement('p');
   p.style.cssText = 'position:absolute;visibility:hidden;font:-apple-system-body';
   document.body.appendChild(p);
-  const px = parseFloat(getComputedStyle(p).fontSize) || 17;
+  phoneText = parseFloat(getComputedStyle(p).fontSize) || 17;
   p.remove();
-  document.documentElement.style.fontSize = Math.min(23, Math.max(17, px)) + 'px';
 })();
+try { if (localStorage.getItem(LOOK) === 'quick') look = 'quick'; } catch (e) {}
+applyLook();
 if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(function () {});
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(function () {});
 if (history.state && history.state.o) history.replaceState({ g: 1 }, '');
 load();
+settle();
 render();
 armed = 0;
 })();
