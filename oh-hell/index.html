@@ -36,6 +36,12 @@ h1{font-size:2.1rem;line-height:1.05;font-weight:800;letter-spacing:-.01em;color
 h2{font-size:1.3rem;line-height:1.2;font-weight:700}
 .sub{color:var(--on);font-weight:600;font-size:1.05rem;margin-top:2px}
 .two-l{margin-top:0;font-weight:500}
+.head{display:flex;justify-content:space-between;align-items:center;gap:12px;color:var(--on)}
+.cards{flex:none;font-size:1.3rem;font-weight:700;white-space:nowrap}
+.cards b{font-size:3.6rem;line-height:.95;font-weight:800;letter-spacing:-.03em;margin-right:6px;font-variant-numeric:tabular-nums}
+.pips{display:flex;gap:min(5px,.9vw);align-items:center;height:10px;margin-top:8px;color:var(--on)}
+.pips i{flex:1 1 0;max-width:40px;height:6px;border-radius:5px;background:currentColor;opacity:.28}
+.pips .past{opacity:.65}.pips .now{opacity:1;height:10px}
 .note{color:var(--soft);font-size:1rem}
 .panel{background:var(--panel);border-radius:14px;padding:14px;margin-top:10px}
 .stack{display:grid;gap:10px}
@@ -71,6 +77,7 @@ button:disabled{cursor:not-allowed;border-bottom-width:2px;border-style:dashed;b
 .pad.m button{min-height:56px}.pad.l button{min-height:50px;font-size:1.4rem}
 .pad small{display:block;font-size:.95rem;font-weight:700;line-height:1}
 .pad .cur{background:var(--tint);border-color:var(--act)}
+.pad .no{background:#e9e4e2}
 .pad .no s{text-decoration-thickness:3px}
 .msg{font-weight:600;margin-bottom:10px}
 .msg.bad{color:var(--bad)}
@@ -208,6 +215,14 @@ function bar(left) {
   return '<div class="bar"><span>' + left + '</span><div><button type="button" class="top" data-a="open" data-v="sheet">Scores</button>' +
     '<button type="button" class="top" data-a="open" data-v="menu">Menu</button></div></div>';
 }
+// how many cards this round, and how far through the game
+function pips(r) {
+  return '<div class="pips" aria-hidden="true">' + S.G.seq.map(function (_, k) { return '<i' + (k < r ? ' class="past"' : k === r ? ' class="now"' : '') + '></i>'; }).join('') + '</div>';
+}
+function head(title, step, r) {
+  return '<div class="head"><div><h1>' + title + '</h1><p class="sub">' + step + '</p><p class="sub two-l">' + esc(S.G.players[dealer(r)]) + ' deals</p></div>' +
+    '<div class="cards"><b>' + S.G.seq[r] + '</b>card' + (S.G.seq[r] === 1 ? '' : 's') + '</div></div>' + pips(r);
+}
 function dealt(r) { return s_(S.G.seq[r], 'card') + ' each · ' + esc(S.G.players[dealer(r)]) + ' deals'; }
 
 function entryScreen() {
@@ -216,7 +231,7 @@ function entryScreen() {
   let h = a.fix
     ? '<div class="bar"><span>Fixing round ' + (a.r + 1) + '</span><div><button type="button" class="top" data-a="fixcancel">Cancel</button></div></div>'
     : bar('Round ' + (a.r + 1) + ' of ' + G.seq.length);
-  h += '<h1>' + (bid ? 'Bidding' : 'Tricks won') + '</h1><p class="sub">' + (bid ? 'Step 1 of 3: before the hand' : 'Step 3 of 3: after the hand') + '</p><p class="sub two-l">' + dealt(a.r) + '</p>';
+  h += head(bid ? 'Bidding' : 'Tricks won', bid ? 'Step 1 of 3: before the hand' : 'Step 3 of 3: after the hand', a.r);
   h += '<div class="split"><div class="panel"><div class="rows' + (ord.length > 5 ? ' two' : '') + '">' + ord.map(function (i) {
     const v = vals[i];
     return '<button type="button" class="row' + (d.sel === i ? ' sel' : '') + '" data-a="sel" data-v="' + i + '" aria-pressed="' + (d.sel === i) + '"><span class="nm">' + esc(G.players[i]) +
@@ -230,12 +245,20 @@ function entryScreen() {
     const i = d.sel, nm = esc(G.players[i]);
     const others = vals.every(function (v, k) { return k === i || v !== null; });
     const left = cards - (tot - (vals[i] || 0));
+    const last = !bid && others && vals[i] === null;       // the last player gets exactly what is left
+    const locked = function (n) { return bid ? n === no : n > left || (last && n !== left); };
     const no = bid && i === dl && others && hooked(cards) && left >= 0 ? left : -1;
     h += '<h2>' + (bid ? 'How many will ' + nm + ' bid?' : 'How many tricks did ' + nm + ' win?') + '</h2>';
     if (no >= 0) h += '<p class="msg">The dealer can\'t bid ' + no + '. Bids can\'t add up to ' + cards + '.</p>';
+    if (!bid) {
+      const taken = cards - left;
+      if (last) h += '<p class="msg">' + (left ? 'Only ' + left + ' left' : 'No tricks left') + ', so ' + nm + ' won ' + left + '. Not right? Tap a name above to fix it.</p>';
+      else if (vals[i] !== null) h += '<p class="msg">' + (left < cards ? nm + ' can have up to ' + left + '. For more, first lower someone else.' : 'Pick the right number.') + '</p>';
+      else if (taken) h += '<p class="msg">' + left + ' of ' + s_(cards, 'trick') + ' left.</p>';
+    }
     h += '<div class="pad' + (cards > 13 ? ' l' : cards > 7 ? ' m' : '') + '">' + range(cards + 1).map(function (n) {
       const own = !bid && n === d.bids[i];
-      return '<button type="button" data-a="num" data-v="' + n + '"' + (n === no ? ' disabled class="no" aria-label="' + n + ', not allowed"><s>' + n + '</s>' :
+      return '<button type="button" data-a="num" data-v="' + n + '"' + (locked(n) ? ' disabled class="no" aria-label="' + n + ', not allowed"><s>' + n + '</s>' :
         (vals[i] === n ? ' class="cur"' : '') + '>' + n + (own ? '<small>made it</small>' : '')) + '</button>';
     }).join('') + '</div>';
   } else if (bid) {
@@ -246,7 +269,7 @@ function entryScreen() {
   } else {
     const ok = tot === cards;
     h += ok ? '<p class="msg">All ' + s_(cards, 'trick') + ' counted. To change one, tap the name.</p>'
-      : '<p class="msg bad">That adds up to ' + s_(tot, 'trick') + ', but ' + (cards === 1 ? 'only 1 was' : cards + ' were') + ' played. Tap a name above to fix it.</p>';
+      : '<p class="msg bad">' + s_(cards - tot, 'trick') + ' still missing. Tap the name of whoever won ' + (cards - tot === 1 ? 'it' : 'them') + '.</p>';
     if (ok) h += '<button type="button" class="go" data-a="score">' + (a.fix ? 'Save the fix' : 'Add up the scores') + '</button>';
   }
   return [h + '</div></div>', bid ? 't-bid' : 't-won', 'entry'];
@@ -254,7 +277,7 @@ function entryScreen() {
 
 function playScreen() {
   const G = S.G, r = G.rounds.length, c = G.cur, diff = sum(c.bids) - G.seq[r];
-  return [bar('Round ' + (r + 1) + ' of ' + G.seq.length) + '<h1>Play the hand</h1><p class="sub">Step 2 of 3: scores come after</p><p class="sub two-l">' + dealt(r) + '</p>' +
+  return [bar('Round ' + (r + 1) + ' of ' + G.seq.length) + head('Play the hand', 'Step 2 of 3: scores come after', r) +
     '<div class="panel"><h2>What everyone bid</h2>' + order(r).map(function (i) {
       return '<div class="sr"><b>' + esc(G.players[i]) + '</b><span></span><span class="tt">' + c.bids[i] + '</span></div>'; }).join('') +
     '<p class="note">' + (diff > 0 ? 'Overbid by ' + diff : diff < 0 ? 'Underbid by ' + -diff : 'Exactly even') + '</p></div>' +
@@ -286,7 +309,7 @@ function doneScreen() {
     return [bar('Game over') + '<h1>' + win.join(' and ') + (win.length > 1 ? ' tie!' : ' wins!') + '</h1><p class="sub">' + rk[0].t + ' points</p>' +
       '<div class="panel"><h2>Final scores</h2>' + scoreList(last) + '</div><div class="stack" style="margin-top:14px"><button type="button" class="go" style="background:#fff;color:var(--ink);border-color:var(--line)" data-a="again">Play again<small>Same players</small></button>' + fix + '</div>' + foot(), '', ''];
   }
-  return [bar('Round ' + n + ' of ' + G.seq.length) + '<h1>Scores</h1><p class="sub">Round ' + n + ' is finished</p><div class="panel">' + scoreList(last) + '</div>' +
+  return [bar('Round ' + n + ' of ' + G.seq.length) + '<h1>Scores</h1><p class="sub">Round ' + n + ' is finished</p>' + pips(n - 1) + '<div class="panel">' + scoreList(last) + '</div>' +
     '<div class="stack" style="margin-top:14px"><button type="button" class="go" style="background:#123c73;border-color:#fff" data-a="next">Start round ' + (n + 1) + '<small>' + dealt(n) + '</small></button>' + fix + '</div>', '', ''];
 }
 
